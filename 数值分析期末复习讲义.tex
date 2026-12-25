@@ -1,0 +1,2858 @@
+% !TeX program = xelatex
+% UTF-8，使用 XeLaTeX 编译两遍以更新目录和交叉引用。
+\documentclass[UTF8,fontset=fandol,zihao=-4,oneside,openany]{ctexbook}
+\usepackage[a4paper,left=24mm,right=23mm,top=24mm,bottom=23mm,
+  headheight=17pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,array,enumitem}
+\usepackage{xcolor,fancyhdr}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{arrows.meta}
+\usepackage{caption,needspace}
+\pgfplotsset{compat=1.18}
+\usepackage[unicode]{hyperref}
+\usepackage{bookmark}
+
+\definecolor{navy}{HTML}{163B52}
+\definecolor{teal}{HTML}{176A6D}
+\definecolor{amber}{HTML}{AA571C}
+\definecolor{softblue}{HTML}{EEF5F7}
+\definecolor{muted}{HTML}{485863}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,
+  pdftitle={数值分析期末复习讲义},pdfsubject={知识点、例题详解与微积分和线性代数附录},
+  bookmarksnumbered=true,bookmarksopen=true,bookmarksopenlevel=1}
+\ctexset{
+  chapter={format=\raggedright\bfseries\color{navy}\Huge,beforeskip=6pt,afterskip=16pt},
+  section={format=\raggedright\bfseries\color{navy}\Large,beforeskip=15pt,afterskip=6pt},
+  subsection={format=\raggedright\bfseries\color{navy}\large,beforeskip=11pt,afterskip=4pt}
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}数值分析期末复习讲义}
+\fancyhead[R]{\small\color{muted}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}\fancyfoot[C]{\small\color{muted}\thepage}\renewcommand{\headrulewidth}{0pt}}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{1}
+\linespread{1.13}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.36em plus 0.1em}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=2.2em,itemsep=0.18em,topsep=0.35em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newtcolorbox{tip}[1]{breakable,colback=softblue,colframe=teal!35,
+  boxrule=0.35pt,arc=1mm,left=2.5mm,right=2.5mm,top=1.2mm,bottom=1.2mm,
+  before skip=0.65em,after skip=0.65em,
+  coltitle=navy,colbacktitle=softblue,fonttitle=\bfseries,title={#1}}
+\newtcolorbox{problem}{%
+  colback=softblue!77!white,colframe=teal!30,boxrule=0.35pt,arc=.8mm,
+  left=2.6mm,right=2.6mm,top=1.1mm,bottom=1.1mm,
+  before skip=.34\baselineskip,after skip=.46\baselineskip,fontupper=\small,
+  before upper={\noindent\textcolor{teal}{\bfseries 题目}\enspace\ignorespaces}}
+\newcommand{\answer}{\par\noindent\textcolor{navy}{\bfseries 解答}\enspace\ignorespaces}
+\newcommand{\ex}[2]{%
+  \Needspace{6.6\baselineskip}%
+  \subsection*{\texorpdfstring{\textcolor{teal}{Ex\,#1}\quad #2}{Ex #1 #2}}\label{ex:#1}}
+\newcommand{\practice}[1]{\Needspace{6.4\baselineskip}\subsection*{例题\quad #1}}
+\newenvironment{studyfigure}{%
+  \par\addvspace{.55\baselineskip}\noindent\begin{minipage}{\linewidth}%
+  \centering\captionsetup{type=figure}%
+}{\end{minipage}\par\addvspace{.38\baselineskip}}
+\captionsetup[figure]{font=small,labelfont=bf,labelsep=quad,
+  justification=raggedright,singlelinecheck=false,skip=5pt}
+\pgfplotsset{study axes/.style={
+  axis x line*=bottom,axis y line*=left,axis line style={muted!77},
+  grid=major,grid style={gray!19},
+  tick label style={font=\small},label style={font=\small},
+  title style={font=\small\bfseries,text=navy},
+  legend style={draw=none,font=\small,fill=none,cells={anchor=west},column sep=4pt}
+}}
+\newcommand{\exref}[1]{\hyperref[ex:#1]{Ex\,#1}}
+\newcommand{\dint}{\,\mathrm{d}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\trans}{^{\mathsf T}}
+\newcommand{\half}{\tfrac12}
+\newcommand{\bigO}{\mathcal O}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sgn}{sgn}
+
+\begin{document}
+\frontmatter
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{20mm}
+{\large\color{teal}\bfseries 2026 年课程复习\par}
+\vspace{5mm}
+{\color{navy}\fontsize{33}{43}\selectfont\bfseries 数值分析期末复习讲义\par}
+\vspace{3mm}
+{\large\color{muted}分章讲解、例题详解、图示与基础公式\par}
+\vspace{8mm}
+{\color{teal}\rule{\textwidth}{0.8pt}}\par
+\vspace{9mm}
+讲义按《2026数值分析要点》的八章组织。Ex\,1--33 保留原编号，每道例题先给完整题面，
+再给解答。各章图示可配合算式阅读，插图、思考题和课件页码可从附录~\ref{app:source}~查找。
+
+\vspace{6mm}
+{\Large\bfseries\color{navy}考场落笔顺序\par}
+\begin{enumerate}
+  \item \textbf{先写条件和目标。} 例如二分法要有连续函数和异号端点，
+  高斯求积要确认区间与权函数，常微分方程要认清初值或边值。
+  \item \textbf{写出公式，并给出第一步或中间量。} 消元写乘子，迭代写旧值与新值，
+  插值写基函数或差商，求积写节点、权重和步长。
+  \item \textbf{证明题先写关键关系。} 收敛题从误差递推或迭代矩阵入手，
+  截断误差题先定义误差方向，再用 Taylor 展开或插值余项，
+  精度题要验证第一个失效次数。
+  \item \textbf{最后核对题目要求的量。} 区分迭代次数、分段数与函数求值次数，
+  以及截断误差的上界、实际误差和有效数字。
+\end{enumerate}
+
+\vspace{5mm}
+\begin{tip}{遇到推导卡住时}
+附录~\ref{app:calculus}汇总常用原函数、带权积分中值定理、Taylor 公式、
+变上限积分和换元公式。附录~\ref{app:linalg}可查矩阵乘法、三角回代、
+正定性、特征值、奇异值和正交投影。
+\end{tip}
+\end{titlepage}
+\tableofcontents
+\mainmatter
+\chapter{误差与数值计算}\label{ch:error}
+
+\section{误差来源与准确性}\label{sec:error-types}
+
+\begin{tabularx}{\textwidth}{@{}p{25mm}YY@{}}
+\toprule
+误差来源 & 含义 & 典型情形\\
+\midrule
+模型误差 & 数学模型对实际问题作了简化。 & 把随位置变化的物性当成常数。\\
+观测误差 & 测量、输入数据有偏差。 & 插值表的函数值只给了四位小数。\\
+截断误差 & 用有限运算近似原有数学过程，通常先假设运算精确。 & 用抛物线替代被积函数，或者只保留 Taylor 展开的前几项。\\
+舍入误差 & 有限字长表示和有限位数运算引入误差。 & 存储 $1/3$、逐步迭代中每次舍入。\\
+\bottomrule
+\end{tabularx}
+
+数值分析通常重点研究截断误差和舍入误差。取真值为 $x^\ast$，近似值为 $x$，
+本章约定有符号误差为 $e=x-x^\ast$，绝对误差为 $\abs{e}$。
+若已知 $\abs{e}\le E$，则 $E$ 是绝对误差限。若 $x^\ast\ne0$，严格的相对误差为
+$\abs{e}/\abs{x^\ast}$。用 $\abs{e}/\abs{x}$ 可估计较小的相对误差。
+当只知道 $x$ 和 $E$，且 $\abs{x}>E$，可写出可保证的上界
+\[
+ \frac{\abs{x-x^\ast}}{\abs{x^\ast}}\le\frac{E}{\abs{x}-E}.
+\]
+若真值接近零，绝对误差通常更便于解释。
+对无真值的数值问题，还常报告残差。求 $Ax=b$ 时，残差为 $r=b-A\widetilde x$，
+误差大小需结合 $A^{-1}$ 或条件数判断，见第~\ref{sec:cond}~节。
+
+\practice{四舍五入误差与有效数字}
+\begin{problem}
+近似值 $1.557$ 由真值四舍五入到小数第三位得到。
+求绝对误差限、相对误差限，并说明至少有几位有效数字。
+\end{problem}
+\answer
+舍入到小数第三位的最大偏差是半个末位单位，因此 $E=0.0005$。
+以近似值为分母时，相对误差估计上界为 $0.0005/1.557\approx3.2113\times10^{-4}$。
+用严格定义可保证相对误差不超过 $0.0005/1.5565\approx3.2123\times10^{-4}$。
+
+若 $x=\pm 10^p(0.a_1a_2\cdots)$，其中 $a_1\ne0$，第 $n$ 位有效数字的位权是 $10^{p-n}$。
+只要
+\[
+                  \abs{x-x^\ast}\le \half\,10^{p-n},
+\]
+就说 $x$ 至少有 $n$ 位有效数字。半个末位单位来自四舍五入可能产生的最大偏差。
+上例 $p=1$，故保证四位有效数字。又如 $0.00340$ 从数字 $3$ 数起，
+末尾的 $0$ 表示精确到了 $10^{-5}$ 位，按该舍入位数计有三位有效数字。
+若用相对误差做粗估，首位 $a_1$ 已知时，
+$\half\,10^{1-n}/(a_1+1)$ 是以 $\abs{x}$ 为分母的充分阈值，
+直接比较绝对误差与半个末位单位最清楚。
+
+\section{误差传播与算法稳定性}\label{sec:stability}
+
+令 $u=u^\ast+\delta u$、$v=v^\ast+\delta v$。加减的绝对误差分别为
+$\delta u\pm\delta v$。乘除在扰动小且分母远离零时可线性化为
+\[
+ \delta(uv)\simeq v^\ast\delta u+u^\ast\delta v,\qquad
+ \delta(u/v)\simeq \frac{\delta u}{v^\ast}
+                 -\frac{u^\ast}{(v^\ast)^2}\delta v.
+\]
+若各量非零，乘积的有符号相对误差近似相加，商的相对误差近似相减。
+对减法，两个操作数相近时，已有的输入误差相对于很小的差可能被放大。
+对一般函数 $g$，一阶传播式为 $\delta g\simeq g'(u^\ast)\delta u$，
+多变量时写成 $\delta g\simeq \nabla g\trans\delta x$。
+
+\practice{相消与等价改写}
+\begin{problem}
+当 $x>0$ 很小时，怎样计算 $\frac{1}{1+2x}-\frac{1}{1+x}$ 更稳定？
+当 $x$ 很大时，怎样等价改写 $\sqrt{2x+1}-\sqrt{2x-1}$？
+\end{problem}
+\answer
+当 $x>0$ 很小，直接计算两项接近 $1$ 的数之差会损失相对精度。
+通分后用右式计算
+\[
+   \frac{1}{1+2x}-\frac{1}{1+x}
+   =-\frac{x}{(1+2x)(1+x)}.
+\]
+当 $x$ 很大，计算 $\sqrt{2x+1}-\sqrt{2x-1}$ 可用共轭式
+$2/(\sqrt{2x+1}+\sqrt{2x-1})$。遇到大量相差悬殊的同号项，
+可先汇总小项或分组求和。遇到 $a_0+a_1x+\cdots+a_nx^n$，
+秦九韶格式从 $a_n$ 起反复乘 $x$ 再加下一系数，节省运算和中间存储。
+线性方程消元时，小主元会产生很大的乘子，通常用选主元缓解。
+
+\Needspace{33\baselineskip}
+\practice{递推如何放大误差}
+\begin{problem}
+设 $I_n=\int_0^1 \frac{x^n}{1+x}\dint x$，$J_n=\int_0^1 \frac{x^n}{x+5}\dint x$。
+推导二者的正向递推式，比较初值误差，并为 $J_n$ 构造稳定的反向递推。
+\end{problem}
+\answer
+由
+$x^n/(1+x)=x^{n-1}-x^{n-1}/(1+x)$ 得 $I_n=1/n-I_{n-1}$。
+这个递推的初值误差每步变号，大小保持不变。对 $J_n$，
+同样的推导给出
+\[
+ J_n=\frac{1}{n}-5J_{n-1},\qquad
+ \delta_n=-5\delta_{n-1}+\eta_n ,
+\]
+其中 $\eta_n$ 是第 $n$ 步新增的舍入误差。只看初值误差，它在 $n$ 步后放大成
+$5^n\abs{\delta_0}$，所以正向递推可能很不稳定。
+改用 $J_{n-1}=(1/n-J_n)/5$ 反向计算，误差每步缩小为原来的 $1/5$
+再加上当步舍入误差。可从足够大的 $N$ 开始，因为
+$0\le J_N\le1/[5(N+1)]$，用 $0$ 初始化时有可控制的初值误差。
+
+\begin{studyfigure}
+\begin{tikzpicture}
+\begin{semilogyaxis}[study axes,
+ width=.79\linewidth,height=51mm,xmin=-.16,xmax=5.16,ymin=.0002,ymax=5000,
+ xtick={0,1,2,3,4,5},ytick={.001,.01,1,100,1000},
+ xlabel={递推步数 $k$},ylabel={与初值误差模的比},
+ legend columns=2,legend style={at={(.5,1.03)},anchor=south}]
+ \addplot[amber,very thick,mark=square*,samples at={0,1,2,3,4,5}]{5^x};
+ \addlegendentry{正向 $5^k$}
+ \addplot[teal,very thick,dashed,mark=*,samples at={0,1,2,3,4,5}]{5^(-x)};
+ \addlegendentry{反向 $5^{-k}$}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{$J_n$ 递推中的初值误差传播。纵轴为对数刻度，图中只追踪初值误差的影响。}
+\label{fig:roundoff}
+\end{studyfigure}
+
+\begin{tip}{考场判断稳定性的写法}
+把近似过程减去精确过程，得到误差的传播式。比较传播因子是否放大历史误差，
+再考察每一步是否产生新的舍入误差。问题本身对输入的敏感性可用条件数描述，
+算法的稳定性则取决于计算过程如何传播误差。
+\end{tip}
+\chapter{非线性方程与方程组}\label{ch:roots}
+
+\section{存在性、二分法与误差保证}\label{sec:bisection}
+
+若 $f\in C[a,b]$ 且 $f(a)f(b)<0$，介值定理保证至少有一根。
+若 $f$ 在区间严格单调，则该根唯一。先检查端点是否恰为根，
+否则每次取中点 $c$。若 $f(c)=0$ 则结束，否则保留 $f$ 异号的一半。
+把第一次取中点记作 $c_1$，第 $k$ 次取中点前的区间长度为
+$(b-a)/2^{k-1}$，于是
+\[
+      \abs{c_k-r}\le \frac{b-a}{2^k}.
+\]
+若题目把 $n$ 定义为已经完成的区间减半次数，
+并在减半后的区间再取一次中点，则该中点的误差上界为 $(b-a)/2^{n+1}$。
+写出计数约定可以避免差一轮。
+
+\ex{1}{二分法需要多少次}
+\begin{problem}
+证明方程 $1-x-\sin x=0$ 在 $[0,1]$ 内有根。用二分法把根的绝对误差控制在
+$0.5\times10^{-4}$ 以内，按先验误差界至少需要取几次中点？
+\end{problem}
+\answer
+令 $f(x)=1-x-\sin x$。$f(0)=1>0$，$f(1)=-\sin1<0$。
+$f'(x)=-1-\cos x<0$ 在 $[0,1]$ 上恒成立，故区间内有唯一根 $r$。
+采用第一次取中点记为第 1 次的约定，要求
+\[
+   2^{-k}\le 0.5\times10^{-4},\qquad
+   k\ge\log_2(20000)\approx14.2877 .
+\]
+所以按该误差上界需取\textbf{第 15 次中点}。
+前几次中点和最后一轮如下，三角函数用弧度。
+\begin{center}
+\begin{tabular}{@{}r r r r l@{}}
+\toprule
+$k$ & 本轮左端 & 本轮右端 & $c_k$ & $f(c_k)$ 符号\\
+\midrule
+1 & 0 & 1 & 0.50000000 & $+$\\
+2 & 0.50000000 & 1 & 0.75000000 & $-$\\
+3 & 0.50000000 & 0.75000000 & 0.62500000 & $-$\\
+4 & 0.50000000 & 0.62500000 & 0.56250000 & $-$\\
+15 & 0.51092529 & 0.51098633 & 0.51095581 & $+$\\
+\bottomrule
+\end{tabular}
+\end{center}
+$2^{-14}\approx6.104\times10^{-5}$，上界尚未达到要求，
+$2^{-15}\approx3.052\times10^{-5}$ 则达到要求。
+按“先把区间减半，再取保留区间的中点”计数，等价地写作减半 14 次后取中点。
+
+\begin{studyfigure}
+\begin{tikzpicture}[x=9.3cm,y=.74cm,font=\small]
+ \node[font=\small\bfseries,text=navy] at (.5,3.55) {每次判号后保留的区间};
+ \node[text=muted] at (0,3.09) {$0$};
+ \node[text=muted] at (1,3.09) {$1$};
+ \foreach \k/\row/\a/\b/\midpoint/\keep in {
+  1/2.58/.5/1/.5/{[0.5,\,1]},
+  2/1.31/.5/.75/.75/{[0.5,\,0.75]},
+  3/.04/.5/.625/.625/{[0.5,\,0.625]}} {
+  \node[anchor=east,text=muted] at (-.068,\row) {第 \k\ 次};
+  \draw[muted!35,semithick] (0,\row)--(1,\row);
+  \draw[teal,line width=2.25pt,line cap=round] (\a,\row)--(\b,\row);
+  \fill[teal] (\a,\row) circle[radius=1.4pt];
+  \fill[teal] (\b,\row) circle[radius=1.4pt];
+  \draw[amber,thick] (\midpoint,{\row-.15})--(\midpoint,{\row+.20})
+    node[above=0.5pt,fill=white,inner sep=.6pt] {$c_{\k}$};
+  \node[anchor=west,text=teal] at (1.055,\row) {$\keep$};
+ }
+\end{tikzpicture}
+\caption{\exref{1} 的前三次二分。短竖线是本轮中点，粗线是判号后仍夹住根的半段。}
+\label{fig:bisection}
+\end{studyfigure}
+
+\section{不动点迭代与收敛阶}\label{sec:root-conv}
+
+把 $f(x)=0$ 改写为等价的 $x=\phi(x)$，取 $x_{k+1}=\phi(x_k)$。
+同一道方程的等价改写可能得到不同的收敛性。
+若 $\phi([a,b])\subseteq[a,b]$ 且在该区间满足 Lipschitz 条件
+$\abs{\phi(u)-\phi(v)}\le q\abs{u-v}$，其中 $0\le q<1$，
+则区间内恰有一个不动点 $r$，任意 $x_0\in[a,b]$ 均收敛于它。
+常用 $\max_{[a,b]}\abs{\phi'}\le q$ 来验证压缩性。
+误差与相邻差可分别估计为
+\begin{align*}
+ \abs{x_k-r}&\le q^k\abs{x_0-r}
+      \le\frac{q^k}{1-q}\abs{x_1-x_0},\\
+ \abs{x_k-r}&\le\frac{1}{1-q}\abs{x_{k+1}-x_k}
+      \le\frac{q}{1-q}\abs{x_k-x_{k-1}}\quad(k\ge1).
+\end{align*}
+第一行由逐步压缩或对相邻差的几何级数求和得到。
+第二行从当前或上一步的相邻差出发，适合停机。
+若已知 $f(r)=0$，并且 $x_k$ 与 $r$ 之间有 $\abs{f'}\ge m>0$，
+则中值定理还给出 $\abs{x_k-r}\le\abs{f(x_k)}/m$。
+
+只在根附近判断时，若 $\phi$ 在 $r$ 附近连续可导且 $\abs{\phi'(r)}<1$，
+则取足够小的邻域即可证明局部收敛。若 $\abs{\phi'(r)}>1$，
+不动点会排斥邻近的非根初值。等于 $1$ 时要看高阶项。
+令 $e_k=x_k-r$，若 $\abs{e_{k+1}}/\abs{e_k}^p\to C$，
+其中 $0<C<\infty$，并在 $p=1$ 时有 $C<1$，则称为 $p$ 阶收敛。
+对整数 $p\ge2$，若 $\phi'(r)=\cdots=\phi^{(p-1)}(r)=0$ 且 $\phi^{(p)}(r)\ne0$，
+由 Taylor 展开得 $C=\abs{\phi^{(p)}(r)}/p!$。
+
+\practice{比较两个不动点格式}
+\begin{problem}
+求解 $x^3-x-1=0$ 时，比较 $\phi_1(x)=(x+1)^{1/3}$ 和 $\phi_2(x)=x^3-1$
+在 $[1,2]$ 中根附近的迭代行为，并用会收敛的格式从 $x_0=1$ 做一步。
+\end{problem}
+\answer
+对 $x^3-x-1=0$，在 $[1,2]$ 上令 $\phi(x)=(x+1)^{1/3}$。
+有 $\phi([1,2])=[\sqrt[3]{2},\sqrt[3]{3}]\subset[1,2]$，
+且 $\abs{\phi'(x)}\le 1/(3\cdot2^{2/3})<1$。取 $x_0=1$，
+则 $x_1=\sqrt[3]{2}\approx1.259921$，后续可用相邻差界控制误差。
+另一个格式 $x_{k+1}=x_k^3-1$ 在根处的导数为 $3r^2>1$，因此根是排斥不动点。
+
+\section{牛顿法、割线法与重根}\label{sec:newton}
+
+\ex{2}{标量牛顿法及其向量形式}
+\begin{problem}
+写出标量 Newton 迭代，说明每步怎样计算、局部收敛有什么特点。
+再对非线性方程组 $F(X)=0$ 构造 Newton 迭代。
+补充计算。对 $F(x,y)=(4-x^2-y^2,\,1-e^x-y)\trans$，
+从 $(1,-1.7)\trans$ 出发手算第一步。
+\end{problem}
+\answer
+将 $f(x_{k+1})$ 在 $x_k$ 展开到一阶，令近似线性方程等于零，得到
+\[
+              x_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)} .
+\]
+几何上每步用切线与横轴的交点更新，需保证 $f'(x_k)\ne0$。
+若 $r$ 为单根，$f\in C^2$ 且初值充分近，则由
+$0=f(x_k)+f'(x_k)(r-x_k)+\frac12 f''(\xi_k)(r-x_k)^2$ 得
+\[
+   e_{k+1}=\frac{f''(\xi_k)}{2f'(x_k)}e_k^2 .
+\]
+因此局部至少二阶，$f''(r)\ne0$ 时为平方收敛。例 $f(x)=x^2-2$，
+取 $x_0=1$，有 $x_{k+1}=(x_k+2/x_k)/2$，
+$x_1=1.5,\ x_2=17/12,\ x_3=577/408$。
+
+\begin{studyfigure}
+\begin{tikzpicture}
+\begin{axis}[study axes,width=.82\linewidth,height=54mm,
+ xmin=.81,xmax=1.78,ymin=-1.32,ymax=1.15,
+ xtick={1,1.41421356,1.5},xticklabels={$x_0=1$,$r$,$x_1=1.5$},
+ ytick={-1,0,1},ylabel={$y$},
+ legend columns=2,legend style={at={(.50,1.03)},anchor=south}]
+ \addplot[muted!66,thin,forget plot] coordinates {(.81,0)(1.78,0)};
+ \addplot[navy,very thick,domain=.82:1.77,samples=61]{x^2-2};
+ \addlegendentry{$f(x)=x^2-2$}
+ \addplot[amber,thick,domain=.85:1.77,samples=2]{2*x-3};
+ \addlegendentry{在 $x_0$ 处的切线}
+ \addplot[muted,densely dashed,forget plot] coordinates {(1,-1.32)(1,0)};
+ \addplot[muted,densely dashed,forget plot] coordinates {(1.41421356,-1.32)(1.41421356,0)};
+ \addplot[muted,densely dashed,forget plot] coordinates {(1.5,-1.32)(1.5,0)};
+ \addplot[navy,only marks,mark=*,mark size=2pt,forget plot]
+  coordinates {(1,-1)(1.41421356,0)};
+ \addplot[amber,only marks,mark=square*,mark size=2.2pt,forget plot] coordinates {(1.5,0)};
+ \node[font=\small,anchor=north west,fill=white,inner sep=1.3pt,text=navy]
+  at (axis cs:1.012,-1.012) {$(x_0,f(x_0))$};
+\end{axis}
+\end{tikzpicture}
+\caption{Newton 法做一步。过 $(1,-1)$ 的切线与横轴交于 $x_1=1.5$，曲线与横轴的交点才是真根 $r$。}
+\label{fig:newton}
+\end{studyfigure}
+
+对 $F\colon\R^n\to\R^n$，在 $X_k$ 线性化，
+$F(X_k+s)\approx F(X_k)+J_F(X_k)s$，其中
+$(J_F)_{ij}=\partial F_i/\partial X_j$。每步解线性方程组
+\[
+ J_F(X_k)s_k=-F(X_k),\qquad X_{k+1}=X_k+s_k.
+\]
+实际计算用消元或分解求步长向量。若 $J_F$ 在根处可逆且在附近 Lipschitz 连续，
+初值足够近时局部至少二阶。将 $F(X^\ast)$ 在 $X_k$ 展开，线性项会被
+Newton 步消去，剩下的误差是有界的 $J_F(X_k)^{-1}$ 乘一个二阶余项。
+二元情形每步需求四个偏导，并同时更新两个分量。
+
+用《总结》中的圆与曲线交点演示。设 $F=(4-x^2-y^2,\ 1-e^x-y)\trans$，
+取 $X_0=(1,-1.7)\trans$。则
+\[
+ J_F(X_0)=\begin{pmatrix}-2&3.4\\-e&-1\end{pmatrix},
+ \qquad
+ -F(X_0)=\begin{pmatrix}-0.11\\e-2.7\end{pmatrix}.
+\]
+第二行给出 $\Delta y=2.7-e-e\Delta x$。代回第一行得
+$\Delta x\approx0.00425557$，$\Delta y\approx-0.02984967$。
+所以 $X_1\approx(1.00425557,-1.72984967)\trans$，
+继续两步可得 $X_3\approx(1.00416874,-1.72963729)\trans$。
+
+\ex{3}{各种非线性迭代如何判断收敛}
+\begin{problem}
+如何判断求解非线性方程的迭代能否收敛？
+给出二分法、简单不动点迭代、Newton 法和割线法的常用收敛条件或典型收敛阶。
+\end{problem}
+\answer
+割线法用最近两点的斜率替代导数，
+\[
+ x_{k+1}=x_k-
+ \frac{f(x_k)(x_k-x_{k-1})}{f(x_k)-f(x_{k-1})}.
+\]
+它需要两个初值，每次迭代可复用一个旧函数值。
+例如对 $x^2-2=0$ 取 $x_0=1,\ x_1=2$，首个更新 $x_2=4/3$。
+写成差商（见第~\ref{sec:polynomial}~节）可得到误差递推
+\[
+ e_{k+1}=e_k-\frac{e_k f[r,x_k]}{f[x_{k-1},x_k]}
+  =e_ke_{k-1}\frac{f[r,x_{k-1},x_k]}{f[x_{k-1},x_k]} .
+\]
+第二个等号用到一阶差商之差等于 $e_{k-1}$ 乘相应的二阶差商。
+对光滑函数的单根，初值足够近且 $f''(r)\ne0$ 时，
+差商之比趋于 $f''(r)/(2f'(r))$。若迭代未有限步命中根，
+由 $p^2=p+1$ 得典型阶 $(1+\sqrt5)/2\approx1.618$。
+计算时留意斜率分母为零或过小。
+
+\begin{tabularx}{\textwidth}{@{}p{24mm}YY@{}}
+\toprule
+方法 & 验证思路 & 典型收敛表现\\
+\midrule
+二分 & 区间连续、端点异号、区间逐轮减半 & 有按 $2^{-k}$ 缩小的误差上界。\\
+简单迭代 & 区间不变且有压缩常数，或根处导数模小于 $1$ & $\phi'(r)\ne0$ 时局部线性。\\
+牛顿 & 单根附近用 Taylor 余项，初值要足够近 & 通常局部二阶，重根另行分析。\\
+割线 & 近根的差商和双步误差关系 & 典型为局部超线性，需要两个初值。\\
+\bottomrule
+\end{tabularx}
+
+\ex{4}{重根下的 Newton 迭代}
+\begin{problem}
+设 $r$ 是 $f(x)=0$ 的 $m$ 重根（整数 $m\ge2$），且 $f(x)=(x-r)^m g(x)$，
+$g(r)\ne0$、$g$ 在根附近足够光滑。证明普通 Newton 法在根附近线性收敛，
+并证明修正格式
+\[
+  x_{k+1}=x_k-m\frac{f(x_k)}{f'(x_k)}
+\]
+在根附近至少二阶收敛。
+\end{problem}
+\answer
+令 $e=x-r$，则对 $x\ne r$ 有
+\[
+ \frac{f(x)}{f'(x)}
+ =\frac{e\,g(x)}{m g(x)+e\,g'(x)} .
+\]
+代入普通牛顿公式，得到 $e_{k+1}/e_k\to 1-1/m\in(0,1)$。
+迭代函数在根处作连续延拓后，该因子也给出根附近的压缩性。
+若把牛顿步乘 $m$，
+\[
+  e_{k+1}
+  =e_k-\frac{m e_k g(x_k)}{m g(x_k)+e_k g'(x_k)}
+  =\frac{g'(x_k)}{m g(x_k)+e_k g'(x_k)}e_k^2 .
+\]
+故修正格式局部至少二阶，$g'(r)\ne0$ 时恰为二阶。
+若 $f(x)=(x-r)^m$，普通格式每步缩小误差至 $(1-1/m)$ 倍，
+修正格式一步即到根。
+
+\begin{tip}{证明和计算分别检查什么}
+证明收敛阶时，写出误差主项、光滑条件和初值范围。
+手算迭代时，每行先求函数值和分母再更新，在答案中说明容差是用区间宽度、
+相邻差界还是残差给出的。
+\end{tip}
+\chapter{线性方程组直接法与条件数}\label{ch:direct}
+
+\section{向量范数、矩阵范数与谱半径}\label{sec:norms}
+
+向量范数满足非负性与正定性、齐次性、三角不等式。常用形式为
+\[
+ \norm{x}_1=\sum_i\abs{x_i},\qquad
+ \norm{x}_2=\Bigl(\sum_i\abs{x_i}^2\Bigr)^{1/2},\qquad
+ \norm{x}_\infty=\max_i\abs{x_i}.
+\]
+实向量的内积为 $x\trans y$，Cauchy--Schwarz 不等式给出
+$\abs{x\trans y}\le\norm{x}_2\norm{y}_2$。
+三种范数之间有
+\[
+ \norm{x}_\infty\le\norm{x}_2\le\sqrt n\,\norm{x}_\infty,\qquad
+ \norm{x}_2\le\norm{x}_1\le\sqrt n\,\norm{x}_2.
+\]
+
+\ex{10}{从三角不等式推出反三角不等式}
+\begin{problem}
+对任意 $x,y\in\R^n$，从向量范数的三角不等式出发，证明
+$\abs{\norm{x}-\norm{y}}\le\norm{x-y}$。
+\end{problem}
+\answer
+写 $x=(x-y)+y$，得 $\norm{x}-\norm{y}\le\norm{x-y}$。
+交换 $x,y$ 得 $\norm{y}-\norm{x}\le\norm{y-x}=\norm{x-y}$。
+合起来即 $\abs{\norm{x}-\norm{y}}\le\norm{x-y}$。
+
+\ex{11}{证明有限维向量范数等价}
+\begin{problem}
+什么是向量范数等价？说明为什么在 $\R^n$ 上任意两个向量范数都等价。
+\end{problem}
+\answer
+两个范数 $N_a,N_b$ 等价，指存在与 $x$ 无关的常数 $c,C>0$，
+使 $cN_a(x)\le N_b(x)\le CN_a(x)$ 对所有 $x$ 成立。
+用标准基 $e_i$ 展开，任一范数 $N$ 满足
+$N(x)\le \sum_i\abs{x_i}N(e_i)\le C_0\norm{x}_2$。
+用反三角不等式可见 $N$ 关于欧氏距离连续。
+在欧氏单位球面上，$N$ 取得正的最小值和有限最大值，再由齐次性推广到所有 $x$。
+于是任意两个范数都通过 $\norm{\cdot}_2$ 等价，收敛到同一向量的性质与选哪种范数无关。
+
+由向量范数诱导的矩阵算子范数定义为
+\[
+ \norm{A}=\max_{x\ne0}\frac{\norm{Ax}}{\norm{x}}
+         =\max_{\norm{x}=1}\norm{Ax}.
+\]
+它给出 $\norm{Ax}\le\norm{A}\norm{x}$，
+进一步得到 $\norm{AB}\le\norm{A}\norm{B}$ 与 $\norm{I}=1$。
+
+\begin{tabularx}{\textwidth}{@{}p{32mm}Y@{}}
+\toprule
+矩阵范数 & 计算公式\\
+\midrule
+$\norm{A}_1$ & 最大绝对列和 $\max_j\sum_i\abs{a_{ij}}$。\\
+$\norm{A}_\infty$ & 最大绝对行和 $\max_i\sum_j\abs{a_{ij}}$。\\
+$\norm{A}_2$ & 最大奇异值 $\sqrt{\lambda_{\max}(A\trans A)}$。
+若 $A$ 为实对称矩阵，可直接取 $A$ 的最大特征值模。\\
+$\norm{A}_F$ & Frobenius 范数 $\bigl(\sum_{i,j}\abs{a_{ij}}^2\bigr)^{1/2}$。
+可把矩阵按元素看成向量再取欧氏范数。\\
+\bottomrule
+\end{tabularx}
+
+谱半径 $\rho(A)=\max_i\abs{\lambda_i(A)}$。它控制矩阵幂的渐近衰减，
+给定的某种范数可提供容易计算的上界。
+
+\ex{5}{证明谱半径不超过任何算子范数}
+\begin{problem}
+设 $A$ 为方阵，$\norm{A}$ 为任一种诱导的矩阵算子范数。证明 $\rho(A)\le\norm{A}$。
+\end{problem}
+\answer
+若最大模特征值有相应实特征向量 $v\ne0$，
+则 $\abs{\lambda}\norm{v}=\norm{Av}\le\norm{A}\norm{v}$。
+对可能出现复特征值的实矩阵，还可用如下证明。
+矩阵空间是有限维的，故存在 $C>0$ 使 $\norm{B}_2\le C\norm{B}$ 对所有实矩阵 $B$ 成立。
+实矩阵的 $2$-范数由 $B\trans B$ 的最大特征值决定，在实、复向量空间上的取值相同。
+于是任意特征值满足
+\[
+   \abs{\lambda}^k\le\norm{A^k}_2
+        \le C\norm{A^k}\le C\norm{A}^k.
+\]
+开 $k$ 次方并令 $k\to\infty$，得 $\rho(A)\le\norm{A}$。
+
+\ex{6}{同时计算三种范数、谱半径与谱条件数}
+\begin{problem}
+给定 $A=\begin{pmatrix}3&2&1\\2&3&0\\1&0&3\end{pmatrix}$。
+求（1）$\norm{A}_1,\ \norm{A}_2,\ \norm{A}_\infty$，
+（2）谱半径 $\rho(A)$，（3）谱条件数 $\kappa_2(A)$。
+\end{problem}
+\answer
+行、列绝对和均为 $6,5,4$，故 $\norm{A}_1=\norm{A}_\infty=6$。
+令 $t=\lambda-3$，展开 $\det(\lambda I-A)$ 得 $t(t^2-5)$。
+三个特征值为 $3,3+\sqrt5,3-\sqrt5$，均为正。
+由于 $A$ 对称，奇异值就是这些特征值的绝对值，因此
+\[
+ \norm{A}_2=\rho(A)=3+\sqrt5,\qquad
+ \kappa_2(A)=\frac{3+\sqrt5}{3-\sqrt5}
+           =\frac{7+3\sqrt5}{2}\approx6.854102.
+\]
+
+\section{高斯消元、选主元与 LU 分解}\label{sec:lu}
+
+高斯消元用保解的初等行变换把 $Ax=b$ 化成上三角系统，再自最后一行回代。
+交换两行、把一行乘非零常数、把一行的倍数加到另一行，均可由可逆初等矩阵实现。
+第 $k$ 轮对 $i>k$ 取
+\[
+ \ell_{ik}=\frac{a^{(k)}_{ik}}{a^{(k)}_{kk}},\qquad
+ R_i\leftarrow R_i-\ell_{ik}R_k ,
+\]
+这里 $R_i$ 包括右端列。无交换时，把这些乘子按消去位置填入单位下三角矩阵 $L$，
+最终上三角阵记为 $U$，即 $A=LU$。等价的直接填表公式为
+\begin{align*}
+ u_{kj}&=a_{kj}-\sum_{s=1}^{k-1}\ell_{ks}u_{sj} \quad (j\ge k),\\
+ \ell_{ik}&=\frac{a_{ik}-\sum_{s=1}^{k-1}\ell_{is}u_{sk}}{u_{kk}}
+                  \quad (i>k),\qquad \ell_{kk}=1 .
+\end{align*}
+对可逆 $A$，各阶顺序主子式非零是无交换且主元非零的 Doolittle 分解条件。
+列主元法在当前列剩余行中选绝对值最大的元素换到主元位置，
+可使当轮消元乘子的模不超过 $1$。有换行时可记为 $PA=LU$，
+解 $Lz=Pb$、$Ux=z$。若手工保存 $L$，换行也要同步交换此前已经算出的乘子列。
+分解代价为 $\bigO(n^3)$，之后每个右端只须两次 $\bigO(n^2)$ 的三角求解。
+
+\begin{studyfigure}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\small]
+ \node (a) at (0,0) {$\begin{pmatrix}
+ a_{11}&a_{12}&a_{13}\\a_{21}&a_{22}&a_{23}\\a_{31}&a_{32}&a_{33}
+ \end{pmatrix}$};
+ \node (l) at (5.03,0) {$\begin{pmatrix}
+ 1&0&0\\\textcolor{teal}{\ell_{21}}&1&0\\
+ \textcolor{teal}{\ell_{31}}&\textcolor{teal}{\ell_{32}}&1
+ \end{pmatrix}$};
+ \node (u) at (8.33,0) {$\begin{pmatrix}
+ \textcolor{amber}{u_{11}}&u_{12}&u_{13}\\
+ 0&\textcolor{amber}{u_{22}}&u_{23}\\
+ 0&0&\textcolor{amber}{u_{33}}
+ \end{pmatrix}$};
+ \node[text=navy,font=\small\bfseries] at (0,-1.05) {原矩阵 $A$};
+ \node[text=teal,font=\small\bfseries] at (5.03,-1.05) {$L$ 存消元乘子};
+ \node[text=navy,font=\small\bfseries] at (8.33,-1.05) {$U$ 是消元结果};
+ \node[font=\small,text=muted] at (6.68,0) {$\times$};
+ \draw[->,thick,muted] (a.east) -- node[above,align=center,text=muted,font=\small]
+  {高斯消元} (l.west);
+\end{tikzpicture}
+\caption{无换行的 $LU$ 分解。每算出一个乘子，就按被消元素的位置填入 $L$。$U$ 的对角元是各轮主元。}
+\label{fig:lu}
+\end{studyfigure}
+
+\practice{主元为零时先换行}
+\begin{problem}
+用列主元高斯消元求解
+$\begin{pmatrix}0&2\\1&3\end{pmatrix}x=(4,7)\trans$。
+\end{problem}
+\answer
+交换两行得 $\begin{pmatrix}1&3\\0&2\end{pmatrix}x=(7,4)\trans$。
+回代得到 $x_2=2,\ x_1=1$。列主元法在第一列选了绝对值为 $1$ 的第二行。
+
+\ex{7}{对两组原题矩阵做 LU 分解}
+\begin{problem}
+用高斯消元对下列两个矩阵分别作 $LU$ 分解。
+\[
+  A=\begin{pmatrix}1&2&1&-2\\2&5&3&-2\\-2&-2&3&5\\1&3&2&3\end{pmatrix},
+  \qquad
+  B=\begin{pmatrix}1&2&3&4\\2&3&4&5\\3&4&4&5\\4&5&5&7\end{pmatrix}.
+\]
+\end{problem}
+\answer
+\textbf{矩阵 $A$。} 第一列主元为 $1$，乘子依次为 $2,-2,1$。消完第一列和第二列的结果为
+\[
+ \begin{pmatrix}1&2&1&-2\\0&1&1&2\\0&2&5&1\\0&1&1&5\end{pmatrix}
+ \longrightarrow
+ \begin{pmatrix}1&2&1&-2\\0&1&1&2\\0&0&3&-3\\0&0&0&3\end{pmatrix}.
+\]
+第二列乘子为 $2,1$，第三列乘子为 $0$，故
+\[
+ L_A=\begin{pmatrix}1&0&0&0\\2&1&0&0\\-2&2&1&0\\1&1&0&1\end{pmatrix},
+ \qquad U_A=\begin{pmatrix}1&2&1&-2\\0&1&1&2\\0&0&3&-3\\0&0&0&3\end{pmatrix}.
+\]
+核对 $\det A=1\cdot1\cdot3\cdot3=9$。
+
+\textbf{矩阵 $B$。} 第一列乘子为 $2,3,4$。第一轮后后三行依次为
+\[
+ (0,-1,-2,-3),\qquad (0,-2,-5,-7),\qquad (0,-3,-7,-9).
+\]
+第二列用主元 $-1$，乘子为 $2,3$。第三行变为 $(0,0,-1,-1)$，
+第四行变为 $(0,0,-1,0)$。再用乘子 $1$ 消去最后一个元素，得
+\[
+ L_B=\begin{pmatrix}1&0&0&0\\2&1&0&0\\3&2&1&0\\4&3&1&1\end{pmatrix},
+ \qquad U_B=\begin{pmatrix}1&2&3&4\\0&-1&-2&-3\\0&0&-1&-1\\0&0&0&1\end{pmatrix}.
+\]
+核对 $\det B=1\cdot(-1)\cdot(-1)\cdot1=1$。
+
+\section{三对角系统的追赶法}\label{sec:thomas}
+
+写作 $a_i x_{i-1}+b_i x_i+c_i x_{i+1}=d_i$，取 $a_1=c_n=0$。
+消去操作只影响下一行的对角项和右端，带宽保持不变。
+记第一行 $\widetilde b_1=b_1,\ \widetilde d_1=d_1$，
+对 $i=2,\dots,n$ 由前向后计算
+\[
+ \ell_i=\frac{a_i}{\widetilde b_{i-1}},\qquad
+ \widetilde b_i=b_i-\ell_i c_{i-1},\qquad
+ \widetilde d_i=d_i-\ell_i\widetilde d_{i-1}.
+\]
+再取 $x_n=\widetilde d_n/\widetilde b_n$ 并用
+$x_i=(\widetilde d_i-c_i x_{i+1})/\widetilde b_i$ 回代。
+需保证主元非零，严格对角占优或对称正定是常见的充分条件。
+追、赶各只需 $\bigO(n)$ 运算和存储。
+
+\practice{三对角方程组的追赶计算}
+\begin{problem}
+用追赶法解三阶系统。主对角元全为 $2$，相邻两条副对角元全为 $-1$，
+其余系数为 $0$，右端向量为 $(1,0,3)\trans$。
+\end{problem}
+\answer
+追的结果是 $(\widetilde b_1,\widetilde b_2,\widetilde b_3)=(2,3/2,4/3)$，
+$(\widetilde d_1,\widetilde d_2,\widetilde d_3)=(1,1/2,10/3)$。
+从最后一行回代得 $x_3=5/2,\ x_2=2,\ x_1=3/2$。这种结构也出现在样条
+和二阶边值问题。
+
+\section{条件数、残差与扰动}\label{sec:cond}
+
+对可逆方阵，指定同一种算子范数后定义
+$\kappa(A)=\norm{A}\norm{A^{-1}}\ge1$。
+特别地，$\kappa_2(A)=\sigma_{\max}(A)/\sigma_{\min}(A)$。
+条件数越大，某些方向的小相对扰动越可能引起较大的相对解误差。
+若 $A$ 固定，右端扰动为 $\Delta b$，则 $\Delta x=A^{-1}\Delta b$，对 $b\ne0$
+有
+\[
+ \frac{\norm{\Delta x}}{\norm{x}}
+       \le\kappa(A)\frac{\norm{\Delta b}}{\norm{b}} .
+\]
+证明用 $\norm{\Delta x}\le\norm{A^{-1}}\norm{\Delta b}$ 和
+$\norm{b}\le\norm{A}\norm{x}$。对给定近似 $\widetilde x$，
+可把 $r=b-A\widetilde x$ 代入右侧，或直接用
+$\norm{x-\widetilde x}\le\norm{A^{-1}}\norm{r}$。
+若矩阵和右端同时扰动，设 $\varepsilon_A=\norm{\Delta A}/\norm{A}$，
+$\varepsilon_b=\norm{\Delta b}/\norm b$ 且 $\kappa(A)\varepsilon_A<1$。
+由 $A\Delta x=\Delta b-\Delta A\,x-\Delta A\,\Delta x$ 取范数并移项，得
+\[
+ \frac{\norm{\Delta x}}{\norm x}
+     \le\frac{\kappa(A)(\varepsilon_b+\varepsilon_A)}
+              {1-\kappa(A)\varepsilon_A}.
+\]
+
+\Needspace{12\baselineskip}
+\ex{8}{上下三角矩阵的条件数}
+\begin{problem}
+求下列上、下三角矩阵的条件数。作答时说明使用的范数。
+\[
+ U_A=\begin{pmatrix}1&2&1&-2\\0&1&1&2\\0&0&3&-3\\0&0&0&3\end{pmatrix},
+ \qquad L_A=\begin{pmatrix}1&0&0&0\\2&1&0&0\\-2&2&1&0\\1&1&0&1\end{pmatrix}.
+\]
+\end{problem}
+\answer
+这两个矩阵恰为 \exref{7} 中的分解因子。下面计算三种常用范数下的条件数。
+用三角回代逐列解 $Uz_j=e_j$ 或 $Lz_j=e_j$，得到
+\[
+ U_A^{-1}=\begin{pmatrix}
+ 1&-2&1/3&7/3\\0&1&-1/3&-1\\0&0&1/3&1/3\\0&0&0&1/3
+ \end{pmatrix},\quad
+ L_A^{-1}=\begin{pmatrix}1&0&0&0\\-2&1&0&0\\6&-2&1&0\\1&-1&0&1\end{pmatrix}.
+\]
+例如 $L_A^{-1}$ 的第一列从首行的 $z_1=1$ 向下代，
+得到 $z_2=-2,\ z_3=6,\ z_4=1$。对 $U_A^{-1}$ 的第四列，
+从 $z_4=1/3$ 向上代得 $z_3=1/3,\ z_2=-1,\ z_1=7/3$。
+\begin{center}
+\begin{tabular}{@{}c c c c c c c@{}}
+\toprule
+$M$ & $\norm{M}_\infty$ & $\norm{M^{-1}}_\infty$ & $\kappa_\infty(M)$ &
+$\norm M_1$ & $\norm{M^{-1}}_1$ & $\kappa_1(M)$\\
+\midrule
+$U_A$ & $6$ & $17/3$ & $34$ & $10$ & $4$ & $40$\\
+$L_A$ & $5$ & $9$ & $45$ & $6$ & $10$ & $60$\\
+\bottomrule
+\end{tabular}
+\end{center}
+对于谱条件数，求 $M\trans M$ 的最大和最小特征值并对其比值开平方。
+三角矩阵的对角线给出的是矩阵本身的特征值。谱条件数用的是奇异值。
+\[
+ \kappa_2(U_A)\approx\sqrt{\frac{30.7930411}{0.0793546}}=19.6988,\qquad
+ \kappa_2(L_A)\approx\sqrt{\frac{10.8925784}{0.0206995}}=22.9396 .
+\]
+
+求逆后可用 $MM^{-1}=I$ 的一列检查结果。
+\chapter{线性方程组的迭代法}\label{ch:iteration}
+
+\section{矩阵分裂、收敛与误差估计}\label{sec:iteration-conv}
+
+取 $A=M-N$ 且 $M$ 易解，令 $T=M^{-1}N$ 和 $c=M^{-1}b$。从任意初值出发，
+反复解
+\[
+ Mx^{(k+1)}=Nx^{(k)}+b,\qquad
+ x^{(k+1)}=Tx^{(k)}+c .
+\]
+线性方程的解 $x^\ast$ 就是这个映射的不动点。
+直接法在精确算术下经过有限运算得到解，迭代法则在达到精度要求时停止。
+对大规模稀疏系统，每轮可只访问非零元素，效果取决于矩阵结构、误差衰减速度和停止准则。
+
+\subsection*{为什么充分必要条件是 \texorpdfstring{$\rho(T)<1$}{谱半径小于 1}}
+
+令 $e^{(k)}=x^{(k)}-x^\ast$，两式相减后有 $e^{(k)}=T^k e^{(0)}$。
+因而对任意初值均收敛等价于 $T^k\to0$。
+每个特征方向按 $\lambda^k$ 变化，必要条件为 $\abs\lambda<1$。
+充分性可将 $T$ 化为 Jordan 形，各块的幂至多含多项式因子乘指数衰减项，
+若所有特征值模均小于 $1$，每个块的幂都趋于零。
+用算子范数做题时，$\norm T<1$ 是方便验证的充分条件。
+
+若在某种诱导范数下 $q=\norm T<1$，则
+\begin{align*}
+ \norm{e^{(k)}}&\le q^k\norm{e^{(0)}}
+ \le \frac{q^k}{1-q}\norm{x^{(1)}-x^{(0)}},\\
+ \norm{e^{(k)}}&\le\frac{q}{1-q}\norm{x^{(k)}-x^{(k-1)}}\qquad (k\ge1).
+\end{align*}
+证明用 $\Delta x^{(k+1)}=T\Delta x^{(k)}$ 以及从第 $k+1$ 步开始的几何级数。
+第一行可在迭代前估计步数，第二行用已算出的值估计当前误差。
+若手里只有残差 $r^{(k)}=b-Ax^{(k)}$，可用第~\ref{sec:cond}~节的关系换算成误差界。
+
+\section{Jacobi 与 Gauss--Seidel 迭代}\label{sec:jacobi-gs}
+
+采用 $A=D-L-U$，$D$ 是主对角，$L,U$ 分别是 $A$ 的严格下、上三角部分取负号。
+假定 $a_{ii}\ne0$，两种格式为
+\begin{align*}
+ \text{Jacobi}\quad &
+ x_i^{(k+1)}
+ =\frac{b_i-\sum_{j\ne i}a_{ij}x_j^{(k)}}{a_{ii}},&
+ T_J&=D^{-1}(L+U),\\
+ \text{Gauss--Seidel}\quad &
+ x_i^{(k+1)}
+ =\frac{b_i-\sum_{j<i}a_{ij}x_j^{(k+1)}
+             -\sum_{j>i}a_{ij}x_j^{(k)}}{a_{ii}},&
+ T_G&=(D-L)^{-1}U.
+\end{align*}
+Jacobi 一轮中的各分量使用同一份旧向量，可并行计算。
+Gauss--Seidel 在本轮用已经更新的分量，计算顺序会影响矩阵分裂和收敛行为。
+例如取 $A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$、$b=(1,1)\trans$、$x^{(0)}=0$。
+首轮 Jacobi 得 $(1/4,1/3)\trans$。Gauss--Seidel 将更新好的 $1/4$ 代入第二行，
+得到 $(1/4,1/6)\trans$。
+
+\textbf{常用判据。} 若 $A$ 严格行对角占优，即 $\abs{a_{ii}}>\sum_{j\ne i}\abs{a_{ij}}$，
+两种方法均收敛。对实对称矩阵且 $D>0$，Jacobi 收敛等价于
+$A$ 与 $2D-A$ 都正定，因为 $T_J$ 相似于 $I-D^{-1/2}AD^{-1/2}$，
+后者的特征值须在 $(-1,1)$ 内。实对称正定阵的 Gauss--Seidel 收敛。
+证明后一结论时，设 $e^+=T_G e$、$d=e^+-e$，则 $(D-L)d=-Ae$，
+进而 $e\trans Ae-(e^+)\trans A e^+=d\trans Dd>0$（$e\ne0$）。
+在 $A$-范数的单位球面上由连续性可取到严格小于 $1$ 的收缩因子。
+
+\practice{含参对称矩阵的两种迭代}
+\begin{problem}
+设 $A$ 是三阶实矩阵，对角元全为 $1$，非对角元均为 $a$。
+分别求 Jacobi 和 Gauss--Seidel 迭代收敛的参数范围。
+\end{problem}
+\answer
+因为 $A=(1-a)I+a\boldsymbol{1}\boldsymbol{1}\trans$，
+其特征值为 $1+2a$ 和两重的 $1-a$。Jacobi 矩阵 $I-A$ 的特征值为
+$-2a,a,a$，收敛区间是 $-1/2<a<1/2$。
+Gauss--Seidel 对此题的收敛区间为 $-1/2<a<1$。
+充分性由 $A$ 正定给出。若它收敛，可把上一段的能量差逐轮求和，
+写成 $e\trans A e=\sum_{k\ge0}(d^{(k)})\trans D d^{(k)}>0$
+对所有非零 $e$ 成立，从而得到必要性。取 $a=0.75$，
+能直接看出正定性可以保证这里的 Gauss--Seidel 收敛。
+
+\ex{9}{三对角含参方程组的 Gauss--Seidel 充要条件}
+\begin{problem}
+给定 $a\ne0$，考虑
+\[
+ \begin{pmatrix}a&b&0\\c&a&b\\0&c&a\end{pmatrix}
+ \begin{pmatrix}x\\y\\z\end{pmatrix}
+ =\begin{pmatrix}d_1\\d_2\\d_3\end{pmatrix}.
+\]
+（1）写出 Gauss--Seidel 的逐分量迭代格式。
+（2）用 $a,b,c$ 表示迭代对任意初值收敛的充要条件。
+\end{problem}
+\answer
+按方程的行序解出当前分量，后续各行立即使用该新值。更新为
+\[
+ \begin{aligned}
+ x^{(k+1)}&=(d_1-by^{(k)})/a,\\
+ y^{(k+1)}&=(d_2-cx^{(k+1)}-bz^{(k)})/a,\\
+ z^{(k+1)}&=(d_3-cy^{(k+1)})/a.
+ \end{aligned}
+\]
+令 $p=b/a,\ q=c/a$。按上式顺序代入，旧向量的系数矩阵为
+\[
+ T_G=\begin{pmatrix}
+ 0&-p&0\\
+ 0&pq&-p\\
+ 0&-pq^2&pq
+ \end{pmatrix}.
+\]
+按第一列展开得
+$\det(\lambda I-T_G)=\lambda[(\lambda-pq)^2-p^2q^2]=\lambda^2(\lambda-2pq)$。
+所以 $\rho(T_G)=2\abs{bc}/a^2$，\textbf{收敛充要条件为 $2\abs{bc}<a^2$}。
+等号时有模为 $1$ 的特征值，无法保证任意初值收敛。
+
+\newpage
+\section{对称正定系统的最速下降法}\label{sec:steepest}
+
+对称正定 $A$ 下，求解 $Ax=b$ 等价于最小化
+$\Phi(x)=\frac12 x\trans Ax-b\trans x$。
+其梯度为 $Ax-b$，取负梯度方向即 $r^{(k)}=b-Ax^{(k)}$。
+在该方向精确线搜索，对 $\Phi(x^{(k)}+\alpha r^{(k)})$ 关于 $\alpha$ 求导，
+可得
+\[
+ \alpha_k=\frac{(r^{(k)})\trans r^{(k)}}{(r^{(k)})\trans A r^{(k)}},
+ \qquad x^{(k+1)}=x^{(k)}+\alpha_k r^{(k)} .
+\]
+若 $r^{(k)}=0$，已得到解。新残差 $r^{(k+1)}=r^{(k)}-\alpha_k A r^{(k)}$
+与旧残差正交。能量范数 $\norm v_A=(v\trans Av)^{1/2}$ 下有估计
+\[
+ \norm{e^{(k)}}_A
+ \le \left(\frac{\kappa_2(A)-1}{\kappa_2(A)+1}\right)^k\norm{e^{(0)}}_A .
+\]
+这个界可用一个固定步长推得。记正定阵的两端特征值为
+$\lambda_{\min},\lambda_{\max}$，取
+$\alpha_\star=2/(\lambda_{\min}+\lambda_{\max})$。
+由于 $r^{(k)}=-Ae^{(k)}$，若用此步长，误差在每个单位特征方向都乘上
+$1-\alpha_\star\lambda_i$，其模最多为
+$(\lambda_{\max}-\lambda_{\min})/(\lambda_{\max}+\lambda_{\min})$。
+这个上界也适用于能量范数。精确线搜索使该方向上的
+$\Phi(x)-\Phi(x^\ast)=\norm{x-x^\ast}_A^2/2$ 最小，故每步收缩至少同样多。
+逐步相乘即得上式。
+当最大和最小特征值差距很大，等高线狭长，下降方向容易来回折返。
+
+\practice{手算最速下降的两轮}
+\begin{problem}
+对 $A=\diag(2,1)$、$b=(2,1)\trans$，从 $x^{(0)}=0$ 出发对 $Ax=b$
+做两轮最速下降，并检验相邻残差是否正交。
+\end{problem}
+\answer
+有 $r^{(0)}=(2,1)\trans$，$\alpha_0=5/9$，故
+$x^{(1)}=(10/9,5/9)\trans$。
+接着 $r^{(1)}=(-2/9,4/9)\trans$，与 $(2,1)\trans$ 内积为零。
+由 $\alpha_1=(20/81)/(24/81)=5/6$，
+得 $x^{(2)}=(25/27,25/27)\trans$，趋向 $x^\ast=(1,1)\trans$。
+
+\begin{studyfigure}
+\begin{tikzpicture}
+\begin{axis}[study axes,axis equal image,width=.77\linewidth,height=64mm,
+ xmin=-.33,xmax=2.38,ymin=-.80,ymax=2.83,
+ xtick={0,1,2},ytick={0,1,2},xlabel={$x_1$},ylabel={$x_2$}]
+ \addplot[teal!57,thick,domain=0:360,samples=101]
+  ({1+sqrt(1.5)*cos(x)},{1+sqrt(3)*sin(x)});
+ \addplot[teal!68,thick,domain=0:360,samples=81]
+  ({1+(1/3)*cos(x)},{1+(sqrt(2)/3)*sin(x)});
+ \addplot[teal,thick,domain=0:360,samples=61]
+  ({1+(sqrt(6)/27)*cos(x)},{1+(sqrt(12)/27)*sin(x)});
+ \draw[-{Latex[length=2mm]},amber,very thick] (axis cs:0,0)--(axis cs:1.111111,.555556);
+ \draw[-{Latex[length=2mm]},amber,very thick] (axis cs:1.111111,.555556)--(axis cs:.925926,.925926);
+ \addplot[navy,only marks,mark=*,mark size=1.65pt]
+  coordinates {(0,0)(1.111111,.555556)(.925926,.925926)(1,1)};
+ \node[font=\small,anchor=north] at (axis cs:0,0) {$x^{(0)}$};
+ \node[font=\small,anchor=west] at (axis cs:1.16,.51) {$x^{(1)}$};
+ \draw[muted,thin] (axis cs:.925926,.925926)--(axis cs:.57,1.19)
+  node[font=\small,anchor=east,text=navy] {$x^{(2)}$};
+ \draw[muted,thin] (axis cs:1,1)--(axis cs:1.31,1.34)
+  node[font=\small,anchor=west,text=navy] {$x^\ast$};
+\end{axis}
+\end{tikzpicture}
+\caption{最速下降在二次函数等值线上的前两步。箭头表示更新，每步走到沿当前下降方向能到达的最低等值线。}
+\label{fig:steepest}
+\end{studyfigure}
+
+\begin{tip}{含参收敛题的答题路线}
+先把新分量代到后续各行，再从旧向量的系数读出 $T$。
+题目要求充要条件时求 $\rho(T)$ 并保留绝对值。
+若只要求证明收敛，可先试严格对角占优、对称正定判据或方便的算子范数。
+\end{tip}
+\chapter{特征值与特征向量计算}\label{ch:eigen}
+
+\section{幂法、反幂法与归一化}\label{sec:power}
+
+\ex{12}{幂法与反幂法各求什么，怎样计算}
+\begin{problem}
+幂法与反幂法各求哪一类特征值？说明各步怎么算、如何保持向量尺度，并说明初值和主特征值需要满足的条件。
+\end{problem}
+\answer
+若 $A$ 可对角化，且 $\abs{\lambda_1}>\abs{\lambda_2}\ge\cdots\ge\abs{\lambda_n}$，
+将初始向量写作 $v^{(0)}=\sum_i\alpha_i u_i$。当 $\alpha_1\ne0$ 时，
+\[
+  A^k v^{(0)}
+  =\lambda_1^k\left[\alpha_1u_1+
+         \sum_{i=2}^n \alpha_i(\lambda_i/\lambda_1)^k u_i\right].
+\]
+次主方向相对主方向按 $\abs{\lambda_2/\lambda_1}^k$ 的量级衰减。
+幂法直接做矩阵向量乘法，求按模最大的特征值及对应方向。
+归一化控制向量尺度，避免反复乘法导致溢出或下溢。
+
+\textbf{带符号归一化。}
+算 $z^{(k+1)}=Av^{(k)}$，找 $z$ 中绝对值最大的分量下标 $j$，
+取带符号的 $m_{k+1}=z_j^{(k+1)}$，令 $v^{(k+1)}=z^{(k+1)}/m_{k+1}$。
+主分量下标稳定时，$m_{k+1}$ 估计 $\lambda_1$。
+若只除以 $\norm z_\infty$，缩放量只能估计特征值的模，
+可另用分量比或 Rayleigh 商估计带符号的值。
+算完用 $\norm{Av-\widehat\lambda v}$ 验证该向量是否近似特征向量。
+
+例 $A=\diag(-5,2)$，$v^{(0)}=(1,1)\trans$。
+首轮 $z^{(1)}=(-5,2)\trans$，取 $m_1=-5$，得 $v^{(1)}=(1,-0.4)\trans$。
+第二轮 $v^{(2)}=(1,0.16)\trans$，方向趋向 $(1,0)\trans$。
+如果主特征值模相同，或初始向量缺少主方向分量，通常须改变策略或初值。
+
+\textbf{反幂法。}
+可逆 $A$ 和 $A^{-1}$ 共用特征向量，特征值互为倒数。
+对 $A^{-1}$ 做幂法，目标便是 $A$ 的按模最小特征值。
+每轮解 $Az^{(k+1)}=v^{(k)}$，按同样规则缩放，
+输出 $\widehat\lambda_{k+1}=1/m_{k+1}$。
+通常先分解 $A$，然后用三角求解复用分解。若用位移 $\sigma$，
+改解 $(A-\sigma I)z^{(k+1)}=v^{(k)}$，输出 $\sigma+1/m_{k+1}$。
+当 $\sigma$ 不是特征值且最近特征值唯一时，按倒数模最大的方向收敛，
+初始向量仍须在该方向有非零分量。
+
+\ex{13}{反幂法求按模最小的特征值}
+\begin{problem}
+设 $A=\begin{pmatrix}2&1&1\\8&2&6\\2&5&8\end{pmatrix}$，取初值
+$v^{(0)}=(1,1,1)\trans$。用反幂法求 $A$ 按模最小的特征值及其对应的特征向量。
+\end{problem}
+\answer
+把系数矩阵分解一次，之后每轮复用这两个因子。
+\[
+ L=\begin{pmatrix}1&0&0\\4&1&0\\1&-2&1\end{pmatrix},\qquad
+ U=\begin{pmatrix}2&1&1\\0&-2&2\\0&0&11\end{pmatrix}.
+\]
+首轮先解 $Lw=(1,1,1)\trans$ 得 $w=(1,-3,-6)\trans$，再解 $Uz^{(1)}=w$。
+取解的第二分量 $m_1=21/22$ 归一化，得
+\[
+ z^{(1)}=(13/44,21/22,-6/11)\trans,\qquad
+ v^{(1)}=(13/42,1,-4/7)\trans,\qquad
+ \widehat\lambda_1=22/21.
+\]
+用同一 $LU$ 继续迭代。下表的残差以 $\infty$ 范数计，
+迭代用未四舍五入的数值。
+
+\begin{center}
+\small
+\begin{tabular}{@{}r r r c r@{}}
+\toprule
+$k$ & $m_k$ & $\widehat\lambda_k$ & $v^{(k)}$ 的分量 & 残差\\
+\midrule
+1 & $0.95454545$ & $1.04761905$ & $(0.309524,1,-0.571429)$ & $1.65$\\
+2 & $0.21861472$ & $4.57425743$ & $(1,-0.019802,-0.564356)$ & $4.66$\\
+3 & $1.13681368$ & $0.87965162$ & $(0.323832,1,-0.768013)$ & $0.897$\\
+100 & $-0.40670222$ & $-2.45880144$ & $(-0.861619,-0.782923,1)$ & $4.82$\\
+500 & $0.52645207$ & $1.89950817$ & $(-0.738543,-0.924681,1)$ & $1.27\times10^{-3}$\\
+1000 & $0.52675192$ & $1.89842686$ & $(-0.738256,-0.925012,1)$ & $7.50\times10^{-7}$\\
+1500 & $0.52675210$ & $1.89842622$ & $(-0.738255,-0.925013,1)$ & $4.43\times10^{-10}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+因此可取 $\lambda\approx1.89842622$、$v\approx(-0.738255,-0.925013,1)\trans$。
+用特征多项式 $\lambda^3-12\lambda^2-4\lambda+44$ 复核，
+另两根约为 $-1.92685889$、$12.02843268$。
+初值在三个特征方向均有分量，因为 $[v^{(0)},Av^{(0)},A^2v^{(0)}]$ 的行列式为 $763$。
+反幂法的次主与主方向比率约为 $1.89842622/1.92685889=0.98524$。
+两根的符号相反，解释了早期结果的摆动。这个例子要保留足够位数并用残差复核。
+
+\begin{studyfigure}
+\begin{tikzpicture}
+\begin{semilogyaxis}[study axes,width=.86\linewidth,height=51mm,
+ xmin=0,xmax=1510,ymin=0.0000000002,ymax=25,
+ xtick={0,250,500,750,1000,1250,1500},
+ ytick={1e-9,1e-6,1e-3,1},scaled x ticks=false,
+ xticklabel style={/pgf/number format/1000 sep={}},
+ xlabel={反幂迭代次数 $k$},ylabel={残差的 $\infty$ 范数},
+ legend columns=2,legend style={at={(.5,1.03)},anchor=south}]
+% 用 Ex 13 的矩阵反复求解 Az=v，并按带符号的最大分量归一化。
+ \addplot[navy,thick] coordinates {
+  (2,4.6648368) (4,4.2397702) (6,4.0570089) (8,3.8867718) (10,3.7229316)
+  (12,3.5651348) (14,3.4131718) (16,3.2668416) (18,3.1259484) (20,2.9903017)
+  (22,2.8597158) (24,2.7340107) (26,2.6130111) (28,2.496547) (30,2.3844536)
+  (32,2.2765709) (34,2.1727439) (36,2.0728226) (38,1.9766617) (40,1.9243979)
+  (42,1.8858302) (44,1.8481951) (46,1.8114752) (48,1.7756532) (50,1.7407117)
+  (52,1.7066337) (54,1.6734019) (56,1.6409995) (58,6.0881417) (60,5.9994758)
+  (62,5.9146459) (64,5.8334435) (66,5.7556744) (68,5.6811576) (70,5.6097243)
+  (72,5.5412165) (74,5.4754867) (76,5.4123966) (78,5.3518165) (80,5.2936248)
+  (82,5.2377071) (84,5.1839562) (86,5.1322708) (88,5.0825557) (90,5.034721)
+  (92,4.9886821) (94,4.9443589) (96,4.9016758) (98,4.8605612) (100,4.8209475)
+  (102,4.7827704) (104,4.7459693) (106,4.7104864) (108,4.6762671) (110,4.6432593)
+  (112,4.6114137) (114,4.5806832) (116,4.5510233) (118,4.5223913) (120,4.4947468)
+  (122,4.4680511) (124,4.4422675) (126,4.4173607) (128,4.3932973) (130,4.3700452)
+  (132,0.34621697) (134,0.33466103) (136,0.32353351) (138,0.31281588) (140,0.30249061)
+  (142,0.29254104) (144,0.28295137) (146,0.2737066) (148,0.26479246) (150,0.25619539)
+  (152,0.24790249) (154,0.23990147) (156,0.23218065) (158,0.22472889) (160,0.21753557)
+  (162,0.21059056) (164,0.20388421) (166,0.19740729) (168,0.19115101) (170,0.18510696)
+  (172,0.17926711) (174,0.17362377) (176,0.16816959) (178,0.16289755) (180,0.15780093)
+  (182,0.15287327) (184,0.14810842) (190,0.13473283) (200,0.11519016) (210,0.098594232)
+  (220,0.084471583) (230,0.072432277) (240,0.062153325) (250,0.053365823) (260,0.045844895)
+  (270,0.039401741) (280,0.033877304) (290,0.029137185) (300,0.025067518) (310,0.021571611)
+  (320,0.018567198) (330,0.015984159) (340,0.013762641) (350,0.011851485) (360,0.010206918)
+  (370,0.0087914449) (380,0.0075729239) (390,0.0065237816) (400,0.005620348) (410,0.0048422935)
+  (420,0.0041721488) (430,0.0035948962) (440,0.0030976214) (450,0.0026692153) (460,0.0023001191)
+  (470,0.0019821062) (480,0.0017080949) (490,0.0014719885) (500,0.001268537) (510,0.0010932194)
+  (520,0.00094214159) (530,0.0008119496) (540,0.00069975411) (550,0.00060306599) (560,0.00051974079)
+  (570,0.00044793088) (580,0.00038604428) (590,0.00033270927) (600,0.00028674384) (610,0.00024712947)
+  (620,0.00021298844) (630,0.00018356439) (640,0.00015820552) (650,0.00013635011) (660,0.00011751409)
+  (670,0.00010128028) (680,8.7289158e-05) (690,7.5230868e-05) (700,6.4838382e-05) (710,5.5881562e-05)
+  (720,4.816207e-05) (730,4.150897e-05) (740,3.5774943e-05) (750,3.0833023e-05) (760,2.6573783e-05)
+  (770,2.2902916e-05) (780,1.9739142e-05) (790,1.701241e-05) (800,1.4662347e-05) (810,1.2636919e-05)
+  (820,1.0891281e-05) (830,9.3867832e-06) (840,8.090114e-06) (850,6.9725643e-06) (860,6.0093908e-06)
+  (870,5.1792681e-06) (880,4.4638167e-06) (890,3.8471963e-06) (900,3.3157543e-06) (910,2.8577245e-06)
+  (920,2.4629658e-06) (930,2.1227382e-06) (940,1.8295087e-06) (950,1.5767852e-06) (960,1.3589723e-06)
+  (970,1.1712475e-06) (980,1.0094545e-06) (990,8.7001114e-07) (1000,7.4983014e-07) (1010,6.4625063e-07)
+  (1020,5.5697932e-07) (1030,4.800397e-07) (1040,4.1372832e-07) (1050,3.5657701e-07) (1060,3.0732043e-07)
+  (1070,2.6486803e-07) (1080,2.2827987e-07) (1090,1.9674592e-07) (1100,1.6956797e-07) (1110,1.4614432e-07)
+  (1120,1.2595634e-07) (1130,1.0855707e-07) (1140,9.3561297e-08) (1150,8.0636995e-08) (1160,6.9498024e-08)
+  (1170,5.9897753e-08) (1180,5.1623643e-08) (1190,4.4492495e-08) (1200,3.8346423e-08) (1210,3.3049354e-08)
+  (1220,2.8484006e-08) (1230,2.4549304e-08) (1240,2.1158132e-08) (1250,1.8235406e-08) (1260,1.5716416e-08)
+  (1270,1.3545394e-08) (1280,1.167427e-08) (1290,1.0061617e-08) (1300,8.6717329e-09) (1310,7.4738427e-09)
+  (1320,6.4414276e-09) (1330,5.5516265e-09) (1340,4.7847393e-09) (1350,4.123786e-09) (1360,3.5541365e-09)
+  (1370,3.0631797e-09) (1380,2.6400397e-09) (1390,2.2753528e-09) (1400,1.9610398e-09) (1410,1.6901476e-09)
+  (1420,1.4566752e-09) (1430,1.2554535e-09) (1440,1.0820278e-09) (1450,9.3255847e-10) (1460,8.0373863e-10)
+  (1470,6.9271122e-10) (1480,5.9702265e-10) (1490,5.1455329e-10) (1500,4.4347392e-10)
+ };
+ \addlegendentry{偶数步}
+ \addplot[amber,thick,dashed] coordinates {
+  (1,1.6462585) (3,0.89707047) (5,0.90348846) (7,0.88505498) (9,0.86599931)
+  (11,0.84694285) (13,0.82790945) (15,0.80890786) (17,0.78994639) (19,0.77103325)
+  (21,0.7521766) (23,0.73338446) (25,0.71466477) (27,0.69602534) (29,0.67747383)
+  (31,0.65901776) (33,0.64066449) (35,0.6224212) (37,0.60429489) (39,0.58629239)
+  (41,0.57377215) (43,0.5717268) (45,0.56958739) (47,0.56735739) (49,0.56504034)
+  (51,0.56263989) (53,0.56015976) (55,0.55760371) (57,0.55497556) (59,2.1374828)
+  (61,2.1774948) (63,2.2171856) (65,2.2565411) (67,2.2955477) (69,2.3341923)
+  (71,2.3724624) (73,2.4103461) (75,2.4478322) (77,2.4849101) (79,2.5215696)
+  (81,2.5578015) (83,2.5935968) (85,2.6289475) (87,2.663846) (89,2.6982853)
+  (91,2.7322592) (93,2.765762) (95,2.7987884) (97,2.8313339) (99,2.8633947)
+  (101,2.8949672) (103,2.9260486) (105,2.9566366) (107,2.9867294) (109,3.0163256)
+  (111,3.0454246) (113,3.074026) (115,3.1021298) (117,3.1297367) (119,3.1568477)
+  (121,3.1834643) (123,3.2095881) (125,3.2352214) (127,3.2603667) (129,3.2850269)
+  (131,0.26797221) (133,0.26109788) (135,0.2543737) (137,0.24779783) (139,0.24136837)
+  (141,0.23508336) (143,0.22894078) (145,0.22293857) (147,0.21707465) (149,0.21134686)
+  (151,0.20575307) (153,0.20029107) (155,0.19495867) (157,0.18975365) (159,0.18467378)
+  (161,0.17971681) (163,0.1748805) (165,0.1701626) (167,0.16556087) (169,0.16107307)
+  (171,0.15669697) (173,0.15243034) (175,0.14827097) (177,0.14421667) (179,0.14026525)
+  (181,0.13641455) (183,0.13266242) (191,0.11859759) (201,0.10298703) (211,0.089340336)
+  (221,0.077433614) (231,0.067062452) (241,0.058041915) (251,0.050205943) (261,0.043406345)
+  (271,0.037511562) (281,0.032405312) (291,0.027985192) (301,0.024161302) (311,0.020854932)
+  (321,0.017997317) (331,0.015528502) (341,0.013396297) (351,0.011555334) (361,0.0099662253)
+  (371,0.0085948073) (381,0.0074114762) (391,0.0063905981) (401,0.005509991) (411,0.0047504706)
+  (421,0.0040954536) (431,0.0035306106) (441,0.0030435643) (451,0.002623627) (461,0.0022615722)
+  (471,0.0019494366) (481,0.0016803487) (491,0.0014483799) (501,0.0012484161) (511,0.0010760461)
+  (521,0.00092746558) (531,0.00079939372) (541,0.0006890016) (551,0.00059385002) (561,0.00051183594)
+  (571,0.00044114624) (581,0.00038021784) (591,0.00032770327) (601,0.00028244094) (611,0.00024342956)
+  (621,0.00020980601) (631,0.00018082632) (641,0.00015584921) (651,0.00013432191) (661,0.00011576801)
+  (671,9.9776846e-05) (681,8.5994474e-05) (691,7.4115826e-05) (701,6.387796e-05) (711,5.5054251e-05)
+  (721,4.7449368e-05) (731,4.0894962e-05) (741,3.5245933e-05) (751,3.0377222e-05) (761,2.6181045e-05)
+  (771,2.2564503e-05) (781,1.9447532e-05) (791,1.6761123e-05) (801,1.4445802e-05) (811,1.245031e-05)
+  (821,1.0730466e-05) (831,9.2481952e-06) (841,7.9706794e-06) (851,6.8696349e-06) (861,5.9206849e-06)
+  (871,5.1028195e-06) (881,4.3979314e-06) (891,3.7904142e-06) (901,3.2668175e-06) (911,2.8155489e-06)
+  (921,2.4266171e-06) (931,2.0914112e-06) (941,1.8025096e-06) (951,1.553516e-06) (961,1.3389177e-06)
+  (971,1.1539634e-06) (981,9.945581e-07) (991,8.5717262e-07) (1001,7.3876518e-07) (1011,6.3671421e-07)
+  (1021,5.4876028e-07) (1031,4.7295605e-07) (1041,4.0762321e-07) (1051,3.5131526e-07) (1061,3.0278554e-07)
+  (1071,2.6095958e-07) (1081,2.2491134e-07) (1091,1.9384271e-07) (1101,1.6706581e-07) (1111,1.439878e-07)
+  (1121,1.2409772e-07) (1131,1.069552e-07) (1141,9.2180701e-08) (1151,7.9447112e-08) (1161,6.8472507e-08)
+  (1171,5.9013902e-08) (1181,5.0861884e-08) (1191,4.3835964e-08) (1201,3.7780584e-08) (1211,3.2561679e-08)
+  (1221,2.8063698e-08) (1231,2.4187055e-08) (1241,2.0845923e-08) (1251,1.7966324e-08) (1261,1.5484505e-08)
+  (1271,1.3345517e-08) (1281,1.1502005e-08) (1291,9.9131479e-09) (1301,8.5437721e-09) (1311,7.3635595e-09)
+  (1321,6.3463765e-09) (1331,5.4697058e-09) (1341,4.7141353e-09) (1351,4.0629353e-09) (1361,3.5016932e-09)
+  (1371,3.0179796e-09) (1381,2.6010851e-09) (1391,2.2417768e-09) (1401,1.9321043e-09) (1411,1.6652077e-09)
+  (1421,1.4351813e-09) (1431,1.2369281e-09) (1441,1.0660612e-09) (1451,9.1879859e-10) (1461,7.9187723e-10)
+  (1471,6.8248895e-10) (1481,5.8821392e-10) (1491,5.0695959e-10)
+ };
+ \addlegendentry{奇数步}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{\exref{13} 中的特征对残差。初期奇偶步有明显振荡，后期在对数纵轴上近似沿直线减小。}
+\label{fig:inverse}
+\end{studyfigure}
+
+\section{移位、Aitken 加速与 Rayleigh 商}\label{sec:eigen-accelerate}
+
+\subsection*{对矩阵移位}
+
+对 $A-\sigma I$ 做普通幂迭代时，主次模比变为
+$\abs{\lambda_j-\sigma}/\abs{\lambda_1-\sigma}$。合适的 $\sigma$ 可缩小比率，
+同时须检查目标仍为移位后按模最大的那一个。
+例如 $\diag(6,3,2)$ 取 $\sigma=2$，目标 $6$ 对应的主次模比从 $3/6$ 变为 $1/4$。
+若要寻找接近 $2.7$ 的特征值，对 $A-2.7I$ 用反幂法，
+其倒数中最大模来自 $3-2.7=0.3$，最后加回 $2.7$。
+
+\subsection*{对标量序列做 Aitken 加速}
+
+若收敛量 $s_k$ 的主误差近似为 $Cq^k$，$0<\abs q<1$，
+用三个连续值消掉这一项，
+\[
+ \widehat s_k=s_k-\frac{(s_{k+1}-s_k)^2}{s_{k+2}-2s_{k+1}+s_k}.
+\]
+推导时设 $(s_{k+2}-s)/(s_{k+1}-s)\approx(s_{k+1}-s)/(s_k-s)$，
+交叉相乘并解 $s$。例 $s_k=5+2^{-k}$，
+取 $(s_0,s_1,s_2)=(6,5.5,5.25)$，一次得 $\widehat s_0=5$。
+分母过小时，舍入会影响结果。
+
+\subsection*{用 Rayleigh 商提高特征值估计精度}
+
+对实对称 $A$，$R(v)=v\trans Av/(v\trans v)$。
+将 $2$-范数归一化后的 $v$ 在正交单位特征向量下展开成
+$v=c_1u_1+\cdots+c_nu_n$，则
+\[
+ R(v)-\lambda_1=\sum_{j=2}^n c_j^2(\lambda_j-\lambda_1).
+\]
+所以方向误差为 $\bigO(q^k)$ 时，Rayleigh 商给出的特征值误差为 $\bigO(q^{2k})$。
+例如 $A=\diag(4,1)$、$v=(1,0.1)\trans$ 时，
+$R(v)=(4+0.01)/(1+0.01)\approx3.970297$，
+误差随第二分量的平方缩小。
+
+\section{QR 迭代与全谱计算}\label{sec:qr-eigen}
+
+先分解 $A_k=Q_kR_k$，其中 $Q_k$ 正交、$R_k$ 上三角。
+再反向相乘 $A_{k+1}=R_kQ_k=Q_k\trans A_kQ_k$。
+每步是正交相似变换，保持全部特征值。目标是使矩阵趋近上三角或实准上三角形，
+对称实矩阵通常配合移位与消去收敛的小副对角元来得到对角形，
+一般实矩阵的 $2\times2$ 块可表示共轭复特征值。
+位移版先对 $A_k-\sigma_k I$ 做 QR 分解，再令 $A_{k+1}=R_kQ_k+\sigma_k I$。
+
+\practice{手算一次 QR 迭代}
+\begin{problem}
+从 $A_0=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ 出发做一次 QR 迭代，
+求 $Q,R,A_1$，并用迹和行列式检查特征值。
+\end{problem}
+\answer
+把两列做正交化可得
+\[
+ Q=\frac{1}{\sqrt5}\begin{pmatrix}2&-1\\1&2\end{pmatrix},\qquad
+ R=\begin{pmatrix}\sqrt5&4/\sqrt5\\0&3/\sqrt5\end{pmatrix}.
+\]
+故 $A_1=\begin{pmatrix}14/5&3/5\\3/5&6/5\end{pmatrix}$。
+它的迹仍为 $4$、行列式仍为 $3$，特征值保持为 $3,1$。
+副对角元素的模由 $1$ 降到 $3/5$。
+
+\begin{tip}{看到“最大”“最小”“最近”先读完整}
+按模最大用幂法，按模最小用反幂法，距给定数最近用移位反幂法。
+要求多根或全部特征值时考虑 QR 迭代。写出每轮的向量归一化规则和特征值还原式。
+\end{tip}
+\chapter{插值、拟合与函数逼近}\label{ch:interpolation}
+
+\section{代数插值、Lagrange 形式与 Newton 形式}\label{sec:polynomial}
+
+给定互异结点 $x_0,\ldots,x_n$ 与数据 $y_0,\ldots,y_n$，
+存在唯一一个次数不超过 $n$ 的多项式 $P_n$ 使 $P_n(x_i)=y_i$。
+存在性由下面的基函数构造给出。若有两个这样的多项式，
+它们之差次数不超过 $n$，却有 $n+1$ 个互异零点，因此恒为零。
+
+\ex{14}{常用插值法的计算形式和关系}
+\begin{problem}
+列举常用插值法，说明各自使用的数据、基本运算和特点。
+对同一组互异结点，Lagrange 与 Newton 两种形式有何关系？
+\end{problem}
+\answer
+\textbf{Lagrange 形式。} 构造各结点的基函数
+\[
+ \ell_i(x)=\prod_{j\ne i}\frac{x-x_j}{x_i-x_j},\qquad
+ L_n(x)=\sum_{i=0}^n y_i\ell_i(x).
+\]
+它们满足 $\ell_i(x_j)=\delta_{ij}$。只有两点时是线性插值，
+$L_1(x)=(1-t)y_0+t y_1$，$t=(x-x_0)/(x_1-x_0)$。
+三个点给出二次插值，计算某一个点的插值值时可以直接算三个权重。
+
+\textbf{Newton 形式。} 先做差商表。零阶差商为 $f[x_i]=y_i$，
+其余从两组差商的差除以首尾结点的差递推
+\[
+ f[x_i,\ldots,x_{i+k}]
+   =\frac{f[x_{i+1},\ldots,x_{i+k}]-f[x_i,\ldots,x_{i+k-1}]}
+           {x_{i+k}-x_i}.
+\]
+然后按从低阶到高阶的顺序写
+\[
+ N_n(x)=f[x_0]+\sum_{k=1}^n f[x_0,\ldots,x_k]\!
+                                \prod_{j=0}^{k-1}(x-x_j).
+\]
+每添一个结点只添一项，已有低阶插值项保持原样。
+求值可按嵌套形式从最高阶差商开始。差商对结点顺序对称，
+光滑情形下 $f[x_i,\ldots,x_{i+k}]=f^{(k)}(\xi)/k!$。
+同一组互异结点和函数值下，$N_n=L_n$ 由唯一性保证。
+
+\textbf{分段与带导数的插值。}
+分段线性插值在每个小区间各用两端点的线性公式，连续且实现简单，
+适合节点较多时避免使用一个全局高次多项式。
+Hermite 插值额外满足结点导数条件。
+三次样条在每段用三次多项式，并在拼接点保持到二阶导数连续，
+具体见第~\ref{sec:hermite}、\ref{sec:spline}~节。
+
+\subsection*{插值余项与输入数据的舍入误差}
+
+若 $f$ 在包含所有结点与计算点 $x$ 的区间上有连续的 $n+1$ 阶导数，则
+\[
+  f(x)-P_n(x)=\frac{f^{(n+1)}(\xi)}{(n+1)!}\omega_{n+1}(x),\qquad
+  \omega_{n+1}(x)=\prod_{i=0}^n(x-x_i).
+\]
+这是插值余项。先验估计对 $f^{(n+1)}$ 取包含结点和 $x$ 的整个区间上的绝对值上界。
+证明可令 $g(t)=f(t)-P_n(t)-C\omega_{n+1}(t)$，
+选 $C$ 使 $g(x)=0$。连同原结点，$g$ 有 $n+2$ 个零点，
+反复用 Rolle 定理，存在 $\xi$ 使 $g^{(n+1)}(\xi)=0$。
+若 $x$ 是原结点，余项直接为零。
+若数据 $y_i$ 有绝对误差限 $E_i$，则输出额外受至多
+$\sum_i\abs{\ell_i(x)}E_i$ 的输入误差影响。
+
+\ex{17}{用给定的指数表做二次插值并估计误差}
+\begin{problem}
+给定 $f(x)=e^x$ 的取值表
+\[
+ \begin{array}{c|rrr}
+ x_i & 0 & 1 & 2\\
+ \hline
+ f(x_i) & 1 & 2.7183 & 7.3891
+ \end{array}
+\]
+（1）以三个结点构造二次 Lagrange 插值，求 $e^{1.5}$ 的近似值。
+（2）用先验误差公式估计该近似的误差。
+\end{problem}
+\answer
+代入 Lagrange 基函数，
+\[
+ L_2(x)=\frac{(x-1)(x-2)}{2}
+        -2.7183\,x(x-2)+\frac{7.3891}{2}x(x-1).
+\]
+在 $x=1.5$，三个基函数为 $-1/8,3/4,3/8$，故
+$L_2(1.5)=4.6846375$。同一题用 Newton 形式可列差商表复核。
+\begin{center}
+\begin{tabular}{@{}c r r r@{}}
+\toprule
+$x_i$ & $f[x_i]$ & 一阶差商 & 二阶差商\\
+\midrule
+$0$ & $1.0000$ & $1.7183$ & $1.47625$\\
+$1$ & $2.7183$ & $4.6708$ & \\
+$2$ & $7.3891$ & &\\
+\bottomrule
+\end{tabular}
+\end{center}
+由此 $N_2(x)=1+1.7183x+1.47625x(x-1)$，给出同一数值。
+
+若用精确结点函数值，$f^{(3)}(t)=e^t\le e^2$，结点因子在 $x=1.5$ 为 $-3/8$，
+故纯插值误差绝对值至多 $e^2/16\approx0.4618160$，且 $f(1.5)-P_2(1.5)<0$。
+若计入表中两项四舍五入，额外误差上界为
+$(3/4+3/8)(0.5\times10^{-4})=0.00005625$，
+合计至多约 $0.4618723$。作为核对，实际绝对误差约 $0.2029484$。
+
+\section{Hermite 插值与含重结点的余项}\label{sec:hermite}
+
+在每个结点 $x_i$ 给定从 $f(x_i)$ 到 $f^{(r_i-1)}(x_i)$ 的连续 $r_i$ 项条件，
+总数 $N=\sum_i r_i$，目标次数不超过 $N-1$。
+两解之差在每个 $x_i$ 处至少有 $r_i$ 重零点，故必须为零。
+条件构成同维的方阵线性系统，齐次解唯一也保证有解。
+常用做法包括待定系数、给现有插值式加上结点因子、或用带重结点的 Newton 差商，
+其中 $f[\underbrace{x_i,\ldots,x_i}_{k+1}]=f^{(k)}(x_i)/k!$。
+若 $f\in C^N$，则
+\[
+ f(x)-H(x)=\frac{f^{(N)}(\xi)}{N!}\prod_i(x-x_i)^{r_i}.
+\]
+证明与 Lagrange 余项同一思路，应用 Rolle 时按重数计零点。
+
+两点同时给定 $y_0,y_1,m_0,m_1$ 时，令 $h=x_1-x_0$ 和 $t=(x-x_0)/h$，
+用标准化的两点三次 Hermite 基可写为
+\begin{align*}
+ H_3(x)={}&y_0(2t^3-3t^2+1)+y_1(-2t^3+3t^2)\\
+           &+h m_0(t^3-2t^2+t)+h m_1(t^3-t^2).
+\end{align*}
+乘 $h$ 的原因是 $\mathrm{d}t/\mathrm{d}x=1/h$。
+例如 $[0,1]$ 上给定两个端值 $0,1$ 和两端零斜率，得到 $3x^2-2x^3$。
+
+\ex{16}{三个点、两个导数，共五个条件}
+\begin{problem}
+构造次数不超过 $4$ 的 Hermite 插值多项式 $H_4$，满足
+\[
+ H_4(0)=0,\quad H_4(1)=H_4(2)=1,\quad H'_4(0)=0,\quad H'_4(1)=1.
+\]
+\end{problem}
+\answer
+由 $H_4(0)=H'_4(0)=0$ 可提取因子 $x^2$。设
+$H_4=x^2(ax^2+bx+c)$，代入另外三个条件，得到
+\[
+ a+b+c=1,\qquad 16a+8b+4c=1,\qquad 4a+3b+2c=1 .
+\]
+由第一式减去第二式的四分之一得 $3a+b=-3/4$，
+由第三式减去第一式的两倍得 $2a+b=-1$。
+解得 $a=1/4,\ b=-3/2,\ c=9/4$，
+\[
+     H_4(x)=\frac14 x^2(x-3)^2.
+\]
+直接代入可检查三个点值，求导后检查两处斜率。
+若用差商结点序列 $0,0,1,1,2$，前五个 Newton 系数为
+$0,0,1,-1,1/4$，给出同一结果。
+
+\ex{20}{端点值与中点的一阶导数}
+\begin{problem}
+给定 $f(-1)=-1,\ f(0)=0,\ f(1)=1$ 和 $f'(0)=0$。
+求满足这些条件的三次插值多项式 $P_3(x)$，并写出余项 $R(x)=f(x)-P_3(x)$。
+\end{problem}
+\answer
+由 $P_3(0)=P'_3(0)=0$ 设 $P_3(x)=ax^2+bx^3$。
+代入 $P_3(-1)=-1,\ P_3(1)=1$，得 $a-b=-1,\ a+b=1$，
+所以 $P_3=x^3$。若 $f\in C^4[-1,1]$，则
+\[
+  f(x)-P_3(x)=\frac{f^{(4)}(\xi)}{24}(x+1)x^2(x-1).
+\]
+在 $0$ 处同时给定值和导数，结点因子因此含 $x^2$。
+
+\ex{21}{证明两点三次 Hermite 余项}
+\begin{problem}
+设 $H_3$ 在互异结点 $x_0,x_1$ 同时匹配 $f$ 的函数值和一阶导数。
+若 $f$ 四阶连续可导，证明余项可写成
+\[
+ f(x)-H_3(x)=\frac{f^{(4)}(\xi)}{4!}\bigl[(x-x_0)(x-x_1)\bigr]^2 .
+\]
+\end{problem}
+\answer
+对 $x$ 不等于结点，令 $\omega(t)=(t-x_0)^2(t-x_1)^2$，
+$C=(f(x)-H_3(x))/\omega(x)$，并设 $g(t)=f(t)-H_3(t)-C\omega(t)$。
+$g$ 在 $x_0,x_1$ 有两个二重零点，在 $x$ 另有一个零点。
+连续用 Rolle 定理四次得 $g^{(4)}(\xi)=0$，$\xi$ 在这三点张成的区间内。
+由 $H_3^{(4)}=0,\ \omega^{(4)}=4!$ 得
+\[
+ f(x)-H_3(x)=\frac{f^{(4)}(\xi)}{4!}[(x-x_0)(x-x_1)]^2 .
+\]
+当 $x$ 恰是结点，两边都为零。
+
+\ex{22}{带一个导数条件的三次插值}
+\begin{problem}
+在三个互异结点 $x_0,x_1,x_2$ 上已知函数值 $y_0,y_1,y_2$，
+另知 $f'(x_1)=m_1$。推导三次插值式 $P(x)$ 及余项 $R(x)=f(x)-P(x)$。
+\end{problem}
+\answer
+先用 $(x_i,y_i)$ 做二次 Lagrange 插值 $L_2$，
+然后取 $\omega_3(x)=\prod_{i=0}^2(x-x_i)$，写 $P=L_2+c\omega_3$。
+所有点值自动保留。由
+$P'(x_1)=L'_2(x_1)+c(x_1-x_0)(x_1-x_2)=m_1$ 得
+\[
+ P(x)=L_2(x)+\frac{m_1-L'_2(x_1)}{(x_1-x_0)(x_1-x_2)}\,\omega_3(x).
+\]
+误差为 $f^{(4)}(\xi)(x-x_0)(x-x_1)^2(x-x_2)/4!$。
+这个构造适合“在已经满足的点值条件上再添一个导数条件”的题。
+
+\section{分段线性、三次样条与边界条件}\label{sec:spline}
+
+分段线性在 $[x_i,x_{i+1}]$ 上只用这两个结点，
+由两点 Lagrange 余项得
+$\norm{f-I_h f}_\infty\le (\max_i h_i)^2\norm{f''}_\infty/8$，
+其中 $h_i=x_{i+1}-x_i$。例如 $f=x^2$ 在 $[0,1]$ 上只用端点时，
+$I_h f=x$，中点误差是 $-1/4$，正好等于上界的负值。
+再加上中间结点 $0.5$，最大绝对误差缩小到 $1/16$。
+分段线性只要求函数连续衔接。三次样条同时保持斜率和曲率连续。
+
+设 $S(x_i)=y_i$，$S\in C^2[x_0,x_n]$，每段至多三次。
+令 $M_i=S''(x_i)$，$\delta_i=(y_{i+1}-y_i)/h_i$。
+因为每段 $S''$ 是线性的，积分两次并用两个端值，得到
+\begin{align*}
+ S_i(x)={}&\frac{M_i(x_{i+1}-x)^3+M_{i+1}(x-x_i)^3}{6h_i}\\
+ &+\left(y_i-\frac{M_i h_i^2}{6}\right)\frac{x_{i+1}-x}{h_i}
+  +\left(y_{i+1}-\frac{M_{i+1}h_i^2}{6}\right)\frac{x-x_i}{h_i}.
+\end{align*}
+分段式在左右端点的斜率分别为
+$\delta_i-h_i(2M_i+M_{i+1})/6$ 和 $\delta_i+h_i(M_i+2M_{i+1})/6$。
+令相邻两段在内点处的斜率一致，对于 $1\le i\le n-1$ 得
+\[
+ h_{i-1}M_{i-1}+2(h_{i-1}+h_i)M_i+h_iM_{i+1}
+                  =6(\delta_i-\delta_{i-1}).
+\]
+还需要两条边界条件。先确定边界方程，再求 $M_i$ 并逐段回代。
+
+\begin{itemize}
+ \item \textbf{自然边界。} $M_0=M_n=0$。
+ \item \textbf{给定端点斜率。} 若给出 $s_0,s_n$，取 $S'(x_0)=s_0$、
+ $S'(x_n)=s_n$。代入上式的分段表达式可得
+ \[
+  2h_0M_0+h_0M_1=6(\delta_0-s_0),\quad
+  h_{n-1}M_{n-1}+2h_{n-1}M_n=6(s_n-\delta_{n-1}).
+ \]
+ \item \textbf{周期边界。} 数据应有 $y_0=y_n$，令 $M_0=M_n$，
+ 并令 $S'(x_0)=S'(x_n)$。代入端点导数得循环方程
+ $h_{n-1}M_{n-1}+2(h_{n-1}+h_0)M_0+h_0M_1=6(\delta_0-\delta_{n-1})$。
+\end{itemize}
+自然或给定端点斜率时，可解三对角系统。周期边界时首尾未知量耦合。
+样条降低了单段多项式次数，也保留了较好的光滑性，适合大量结点。
+
+\ex{19}{由三个结点构造自然三次样条}
+\begin{problem}
+求过 $(0,1)$、$(1,2)$、$(2,3)$ 三点的自然三次样条插值函数。
+\end{problem}
+\answer
+网格间距 $h_0=h_1=1$，两段割线斜率 $\delta_0=\delta_1=1$。
+取 $M_0=M_2=0$，中间方程 $M_0+4M_1+M_2=0$ 给出 $M_1=0$。
+因此两个小区间上均有 $S_i(x)=1+x$，整体 $S(x)=1+x$。
+三次样条的每段次数允许低于三次。
+
+\practice{非共线数据的样条}
+\begin{problem}
+求过 $(-1,1)$、$(0,0)$、$(1,1)$ 的自然三次样条，并检查分段点处的光滑性。
+\end{problem}
+\answer
+两段割线斜率是 $\delta_0=-1,\ \delta_1=1$。
+自然边界下 $4M_1=12$，所以 $M_1=3$。代回分段式，
+\[
+ S(x)=
+ \begin{cases}
+   \frac32x^2+\frac12x^3,&-1\le x\le0,\\
+   \frac32x^2-\frac12x^3,&0\le x\le1 .
+ \end{cases}
+\]
+两段在 $0$ 处的值、导数、二阶导数分别为 $0,0,3$，
+并在 $-1,1$ 满足自然端点条件。
+
+\begin{studyfigure}
+\begin{tikzpicture}
+\begin{axis}[study axes,width=.83\linewidth,height=53mm,
+ xmin=-1.07,xmax=1.07,ymin=-.055,ymax=1.115,xtick={-1,-.5,0,.5,1},
+ ytick={0,.25,.5,.75,1},xlabel={$x$},ylabel={插值值},
+ legend columns=3,legend style={at={(.5,1.03)},anchor=south}]
+ \addplot[amber,thick,domain=-1:1,samples=61]{abs(x)};
+ \addlegendentry{分段线性}
+ \addplot[navy,thick,densely dotted,domain=-1:1,samples=81]{x^2};
+ \addlegendentry{全局二次}
+ \addplot[teal,very thick,dashed,domain=-1:1,samples=81]{1.5*x^2-.5*abs(x)^3};
+ \addlegendentry{自然三次样条}
+ \addplot[navy,only marks,mark=*,mark size=2.3pt,forget plot] coordinates {(-1,1)(0,0)(1,1)};
+\end{axis}
+\end{tikzpicture}
+\caption{相同的三个结点对应不同的插值曲线。在 $x=0$，分段线性有折角，自然样条的一阶、二阶导数均连续。}
+\label{fig:spline}
+\end{studyfigure}
+
+\section{Runge 现象与 Chebyshev 结点}\label{sec:runge}
+
+用等距结点对 $f(x)=1/(1+25x^2)$ 在 $[-1,1]$ 上做全局多项式插值时，
+升高次数可能加剧区间端部振荡。\textbf{常见改法}是换成端部更密的 Chebyshev 结点、
+分段做低次插值或改用三次样条。对插值任务，增加结点时也要考虑它们的分布。
+
+\begin{studyfigure}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\linewidth,height=62mm,
+  xmin=-1.02,xmax=1.02,ymin=-0.55,ymax=2.22,
+  xtick={-1,-0.5,0,0.5,1},ytick={0,1,2},
+  axis x line*=bottom,axis y line*=left,grid=major,
+  grid style={gray!19},tick label style={font=\small},
+  legend style={at={(0.5,1.02)},anchor=south,legend columns=3,
+    draw=none,font=\small,cells={anchor=west},column sep=4pt},
+  xlabel={$x$},ylabel={函数值}
+]
+% Runge 函数及其两种十次插值在 [-1,1] 上的绘图数据。
+\addplot[navy,very thick] coordinates {
+  (-1.0000,0.038462) (-0.9875,0.039403) (-0.9750,0.040379) (-0.9625,0.041390) (-0.9500,0.042440)
+  (-0.9375,0.043530) (-0.9250,0.044662) (-0.9125,0.045837) (-0.9000,0.047059) (-0.8875,0.048329)
+  (-0.8750,0.049651) (-0.8625,0.051027) (-0.8500,0.052459) (-0.8375,0.053952) (-0.8250,0.055507)
+  (-0.8125,0.057130) (-0.8000,0.058824) (-0.7875,0.060592) (-0.7750,0.062439) (-0.7625,0.064370)
+  (-0.7500,0.066390) (-0.7375,0.068504) (-0.7250,0.070718) (-0.7125,0.073039) (-0.7000,0.075472)
+  (-0.6875,0.078025) (-0.6750,0.080706) (-0.6625,0.083524) (-0.6500,0.086486) (-0.6375,0.089604)
+  (-0.6250,0.092888) (-0.6125,0.096349) (-0.6000,0.100000) (-0.5875,0.103854) (-0.5750,0.107926)
+  (-0.5625,0.112231) (-0.5500,0.116788) (-0.5375,0.121615) (-0.5250,0.126733) (-0.5125,0.132163)
+  (-0.5000,0.137931) (-0.4875,0.144063) (-0.4750,0.150588) (-0.4625,0.157538) (-0.4500,0.164948)
+  (-0.4375,0.172856) (-0.4250,0.181303) (-0.4125,0.190335) (-0.4000,0.200000) (-0.3875,0.210353)
+  (-0.3750,0.221453) (-0.3625,0.233364) (-0.3500,0.246154) (-0.3375,0.259898) (-0.3250,0.274678)
+  (-0.3125,0.290579) (-0.3000,0.307692) (-0.2875,0.326115) (-0.2750,0.345946) (-0.2625,0.367288)
+  (-0.2500,0.390244) (-0.2375,0.414911) (-0.2250,0.441379) (-0.2125,0.469725) (-0.2000,0.500000)
+  (-0.1875,0.532225) (-0.1750,0.566372) (-0.1625,0.602353) (-0.1500,0.640000) (-0.1375,0.679045)
+  (-0.1250,0.719101) (-0.1125,0.759644) (-0.1000,0.800000) (-0.0875,0.839344) (-0.0750,0.876712)
+  (-0.0625,0.911032) (-0.0500,0.941176) (-0.0375,0.966038) (-0.0250,0.984615) (-0.0125,0.996109)
+  (0.0000,1.000000) (0.0125,0.996109) (0.0250,0.984615) (0.0375,0.966038) (0.0500,0.941176)
+  (0.0625,0.911032) (0.0750,0.876712) (0.0875,0.839344) (0.1000,0.800000) (0.1125,0.759644)
+  (0.1250,0.719101) (0.1375,0.679045) (0.1500,0.640000) (0.1625,0.602353) (0.1750,0.566372)
+  (0.1875,0.532225) (0.2000,0.500000) (0.2125,0.469725) (0.2250,0.441379) (0.2375,0.414911)
+  (0.2500,0.390244) (0.2625,0.367288) (0.2750,0.345946) (0.2875,0.326115) (0.3000,0.307692)
+  (0.3125,0.290579) (0.3250,0.274678) (0.3375,0.259898) (0.3500,0.246154) (0.3625,0.233364)
+  (0.3750,0.221453) (0.3875,0.210353) (0.4000,0.200000) (0.4125,0.190335) (0.4250,0.181303)
+  (0.4375,0.172856) (0.4500,0.164948) (0.4625,0.157538) (0.4750,0.150588) (0.4875,0.144063)
+  (0.5000,0.137931) (0.5125,0.132163) (0.5250,0.126733) (0.5375,0.121615) (0.5500,0.116788)
+  (0.5625,0.112231) (0.5750,0.107926) (0.5875,0.103854) (0.6000,0.100000) (0.6125,0.096349)
+  (0.6250,0.092888) (0.6375,0.089604) (0.6500,0.086486) (0.6625,0.083524) (0.6750,0.080706)
+  (0.6875,0.078025) (0.7000,0.075472) (0.7125,0.073039) (0.7250,0.070718) (0.7375,0.068504)
+  (0.7500,0.066390) (0.7625,0.064370) (0.7750,0.062439) (0.7875,0.060592) (0.8000,0.058824)
+  (0.8125,0.057130) (0.8250,0.055507) (0.8375,0.053952) (0.8500,0.052459) (0.8625,0.051027)
+  (0.8750,0.049651) (0.8875,0.048329) (0.9000,0.047059) (0.9125,0.045837) (0.9250,0.044662)
+  (0.9375,0.043530) (0.9500,0.042440) (0.9625,0.041390) (0.9750,0.040379) (0.9875,0.039403)
+  (1.0000,0.038462)
+};
+\addlegendentry{$f(x)$}
+\addplot[amber,thick] coordinates {
+  (-1.0000,0.038462) (-0.9875,0.868097) (-0.9750,1.423127) (-0.9625,1.759152) (-0.9500,1.923631)
+  (-0.9375,1.956785) (-0.9250,1.892419) (-0.9125,1.758675) (-0.9000,1.578721) (-0.8875,1.371374)
+  (-0.8750,1.151670) (-0.8625,0.931377) (-0.8500,0.719459) (-0.8375,0.522492) (-0.8250,0.345040)
+  (-0.8125,0.189984) (-0.8000,0.058824) (-0.7875,-0.048062) (-0.7750,-0.131186) (-0.7625,-0.191748)
+  (-0.7500,-0.231462) (-0.7375,-0.252403) (-0.7250,-0.256880) (-0.7125,-0.247323) (-0.7000,-0.226196)
+  (-0.6875,-0.195921) (-0.6750,-0.158816) (-0.6625,-0.117050) (-0.6500,-0.072604) (-0.6375,-0.027251)
+  (-0.6250,0.017466) (-0.6125,0.060239) (-0.6000,0.100000) (-0.5875,0.135916) (-0.5750,0.167381)
+  (-0.5625,0.194003) (-0.5500,0.215592) (-0.5375,0.232138) (-0.5250,0.243797) (-0.5125,0.250863)
+  (-0.5000,0.253755) (-0.4875,0.252990) (-0.4750,0.249163) (-0.4625,0.242926) (-0.4500,0.234969)
+  (-0.4375,0.225999) (-0.4250,0.216725) (-0.4125,0.207838) (-0.4000,0.200000) (-0.3875,0.193827)
+  (-0.3750,0.189881) (-0.3625,0.188658) (-0.3500,0.190580) (-0.3375,0.195993) (-0.3250,0.205157)
+  (-0.3125,0.218246) (-0.3000,0.235347) (-0.2875,0.256461) (-0.2750,0.281504) (-0.2625,0.310312)
+  (-0.2500,0.342641) (-0.2375,0.378180) (-0.2250,0.416550) (-0.2125,0.457318) (-0.2000,0.500000)
+  (-0.1875,0.544072) (-0.1750,0.588981) (-0.1625,0.634149) (-0.1500,0.678990) (-0.1375,0.722911)
+  (-0.1250,0.765329) (-0.1125,0.805676) (-0.1000,0.843407) (-0.0875,0.878014) (-0.0750,0.909025)
+  (-0.0625,0.936019) (-0.0500,0.958627) (-0.0375,0.976540) (-0.0250,0.989514) (-0.0125,0.997369)
+  (0.0000,1.000000) (0.0125,0.997369) (0.0250,0.989514) (0.0375,0.976540) (0.0500,0.958627)
+  (0.0625,0.936019) (0.0750,0.909025) (0.0875,0.878014) (0.1000,0.843407) (0.1125,0.805676)
+  (0.1250,0.765329) (0.1375,0.722911) (0.1500,0.678990) (0.1625,0.634149) (0.1750,0.588981)
+  (0.1875,0.544072) (0.2000,0.500000) (0.2125,0.457318) (0.2250,0.416550) (0.2375,0.378180)
+  (0.2500,0.342641) (0.2625,0.310312) (0.2750,0.281504) (0.2875,0.256461) (0.3000,0.235347)
+  (0.3125,0.218246) (0.3250,0.205157) (0.3375,0.195993) (0.3500,0.190580) (0.3625,0.188658)
+  (0.3750,0.189881) (0.3875,0.193827) (0.4000,0.200000) (0.4125,0.207838) (0.4250,0.216725)
+  (0.4375,0.225999) (0.4500,0.234969) (0.4625,0.242926) (0.4750,0.249163) (0.4875,0.252990)
+  (0.5000,0.253755) (0.5125,0.250863) (0.5250,0.243797) (0.5375,0.232138) (0.5500,0.215592)
+  (0.5625,0.194003) (0.5750,0.167381) (0.5875,0.135916) (0.6000,0.100000) (0.6125,0.060239)
+  (0.6250,0.017466) (0.6375,-0.027251) (0.6500,-0.072604) (0.6625,-0.117050) (0.6750,-0.158816)
+  (0.6875,-0.195921) (0.7000,-0.226196) (0.7125,-0.247323) (0.7250,-0.256880) (0.7375,-0.252403)
+  (0.7500,-0.231462) (0.7625,-0.191748) (0.7750,-0.131186) (0.7875,-0.048062) (0.8000,0.058824)
+  (0.8125,0.189984) (0.8250,0.345040) (0.8375,0.522492) (0.8500,0.719459) (0.8625,0.931377)
+  (0.8750,1.151670) (0.8875,1.371374) (0.9000,1.578721) (0.9125,1.758675) (0.9250,1.892419)
+  (0.9375,1.956785) (0.9500,1.923631) (0.9625,1.759152) (0.9750,1.423127) (0.9875,0.868097)
+  (1.0000,0.038462)
+};
+\addlegendentry{等距结点十次插值}
+\addplot[teal,thick,dashed] coordinates {
+  (-1.0000,-0.005327) (-0.9875,0.046909) (-0.9750,0.075322) (-0.9625,0.086422) (-0.9500,0.085535)
+  (-0.9375,0.076948) (-0.9250,0.064055) (-0.9125,0.049478) (-0.9000,0.035180) (-0.8875,0.022574)
+  (-0.8750,0.012603) (-0.8625,0.005833) (-0.8500,0.002516) (-0.8375,0.002657) (-0.8250,0.006073)
+  (-0.8125,0.012436) (-0.8000,0.021317) (-0.7875,0.032225) (-0.7750,0.044634) (-0.7625,0.058009)
+  (-0.7500,0.071829) (-0.7375,0.085601) (-0.7250,0.098877) (-0.7125,0.111260) (-0.7000,0.122414)
+  (-0.6875,0.132069) (-0.6750,0.140019) (-0.6625,0.146129) (-0.6500,0.150329) (-0.6375,0.152613)
+  (-0.6250,0.153035) (-0.6125,0.151704) (-0.6000,0.148780) (-0.5875,0.144466) (-0.5750,0.139004)
+  (-0.5625,0.132666) (-0.5500,0.125748) (-0.5375,0.118563) (-0.5250,0.111437) (-0.5125,0.104698)
+  (-0.5000,0.098672) (-0.4875,0.093679) (-0.4750,0.090025) (-0.4625,0.087995) (-0.4500,0.087856)
+  (-0.4375,0.089845) (-0.4250,0.094169) (-0.4125,0.101003) (-0.4000,0.110486) (-0.3875,0.122720)
+  (-0.3750,0.137767) (-0.3625,0.155653) (-0.3500,0.176362) (-0.3375,0.199839) (-0.3250,0.225993)
+  (-0.3125,0.254696) (-0.3000,0.285782) (-0.2875,0.319056) (-0.2750,0.354289) (-0.2625,0.391228)
+  (-0.2500,0.429591) (-0.2375,0.469080) (-0.2250,0.509373) (-0.2125,0.550140) (-0.2000,0.591036)
+  (-0.1875,0.631712) (-0.1750,0.671814) (-0.1625,0.710991) (-0.1500,0.748897) (-0.1375,0.785193)
+  (-0.1250,0.819554) (-0.1125,0.851669) (-0.1000,0.881247) (-0.0875,0.908019) (-0.0750,0.931740)
+  (-0.0625,0.952193) (-0.0500,0.969191) (-0.0375,0.982576) (-0.0250,0.992226) (-0.0125,0.998052)
+  (0.0000,1.000000) (0.0125,0.998052) (0.0250,0.992226) (0.0375,0.982576) (0.0500,0.969191)
+  (0.0625,0.952193) (0.0750,0.931740) (0.0875,0.908019) (0.1000,0.881247) (0.1125,0.851669)
+  (0.1250,0.819554) (0.1375,0.785193) (0.1500,0.748897) (0.1625,0.710991) (0.1750,0.671814)
+  (0.1875,0.631712) (0.2000,0.591036) (0.2125,0.550140) (0.2250,0.509373) (0.2375,0.469080)
+  (0.2500,0.429591) (0.2625,0.391228) (0.2750,0.354289) (0.2875,0.319056) (0.3000,0.285782)
+  (0.3125,0.254696) (0.3250,0.225993) (0.3375,0.199839) (0.3500,0.176362) (0.3625,0.155653)
+  (0.3750,0.137767) (0.3875,0.122720) (0.4000,0.110486) (0.4125,0.101003) (0.4250,0.094169)
+  (0.4375,0.089845) (0.4500,0.087856) (0.4625,0.087995) (0.4750,0.090025) (0.4875,0.093679)
+  (0.5000,0.098672) (0.5125,0.104698) (0.5250,0.111437) (0.5375,0.118563) (0.5500,0.125748)
+  (0.5625,0.132666) (0.5750,0.139004) (0.5875,0.144466) (0.6000,0.148780) (0.6125,0.151704)
+  (0.6250,0.153035) (0.6375,0.152613) (0.6500,0.150329) (0.6625,0.146129) (0.6750,0.140019)
+  (0.6875,0.132069) (0.7000,0.122414) (0.7125,0.111260) (0.7250,0.098877) (0.7375,0.085601)
+  (0.7500,0.071829) (0.7625,0.058009) (0.7750,0.044634) (0.7875,0.032225) (0.8000,0.021317)
+  (0.8125,0.012436) (0.8250,0.006073) (0.8375,0.002657) (0.8500,0.002516) (0.8625,0.005833)
+  (0.8750,0.012603) (0.8875,0.022574) (0.9000,0.035180) (0.9125,0.049478) (0.9250,0.064055)
+  (0.9375,0.076948) (0.9500,0.085535) (0.9625,0.086422) (0.9750,0.075322) (0.9875,0.046909)
+  (1.0000,-0.005327)
+};
+\addlegendentry{Chebyshev 结点十次插值}
+\end{axis}
+\end{tikzpicture}
+ \caption{十次插值的结点分布对比。等距结点在两端附近产生明显振荡。}
+\label{fig:runge}
+\end{studyfigure}
+
+在 $[-1,1]$ 上取 $T_{n+1}(x)=\cos((n+1)\arccos x)$ 的零点，
+\[
+ t_k=\cos\frac{(2k+1)\pi}{2(n+1)},\quad k=0,\ldots,n,\qquad
+ x_k=\frac{a+b}{2}+\frac{b-a}{2}t_k \quad\text{用于 }[a,b].
+\]
+在 $[-1,1]$，这些结点使首一结点多项式
+$\omega_{n+1}=2^{-n}T_{n+1}$ 的最大绝对值最小。
+理由是 $T_{n+1}$ 在 $n+2$ 个极值点交替取 $\pm1$，
+若另一个首一多项式的最大绝对值更小，两者之差次数至多 $n$，
+却会在相邻极值点之间各有一个零点，产生矛盾。
+由插值余项，这个性质使以统一导数上界计算的误差界最小。
+
+实际最大误差还取决于 $f$。例如对 $f(x)=x^3$ 做一次 Chebyshev 结点插值，
+两节点 $\pm1/\sqrt2$ 给出 $L_1=x/2$，在端点的误差模是 $1/2$。
+而 $3x/4$ 的误差为 $T_3(x)/4$，最大误差为 $1/4$。
+因此在考场应明确最小化的是结点因子上界还是实际一致误差。
+
+\section{离散最小二乘拟合}\label{sec:fit}
+
+\ex{15}{拟合与插值、函数逼近怎样选择}
+\begin{problem}
+说明曲线拟合的基本思想，比较插值、离散拟合和函数逼近的联系、区别及适用场景。
+拟合残差的大小说明什么？
+\end{problem}
+\answer
+三种任务可按给定信息和目标比较。
+
+\begin{tabularx}{\textwidth}{@{}p{23mm}p{45mm}Y@{}}
+\toprule
+任务 & 给定信息 & 主要要求\\
+\midrule
+插值 & 一组结点的精确值，有时还有斜率 & 所有给定条件逐一满足。\\
+离散拟合 & 有限组观测数据，常含噪声 & 在指定模型中使总体残差最小。\\
+连续逼近 & 区间上的函数和误差度量 & 在整个区间上尽量接近，例如最小化最大误差或误差平方积分。\\
+\bottomrule
+\end{tabularx}
+
+三者都先选函数空间，例如多项式空间。
+给定可靠表值需要查点时常选插值，数据有噪声、用途是提取趋势时常选低维拟合。
+如果模型恰能满足所有数据，离散拟合的最小残差可为零。
+定义残差 $r_i=y_i-s(x_i)$。同一数据上可用平方和
+$S=\sum_i r_i^2$ 或均方根 $\sqrt{S/N}$ 描述贴合程度，$N$ 为数据个数。
+残差大小受量纲、数据量、权重和模型自由度影响。残差小表示给定采样点贴合得紧，
+区间内其他点或样本范围外的预测精度还需要额外数据或模型依据。
+残差随 $x$ 成片同号或随 $x$ 明显增大时，可以检查模型遗漏的趋势
+或观测误差随位置变化的可能性。
+
+设 $s(x)=\sum_{j=0}^n a_j\phi_j(x)$，数据共 $N$ 个，权重 $w_i>0$。
+令 $V_{ij}=\phi_j(x_i)$，$W=\diag(w_i)$。最小化 $\sum_i w_i r_i^2$。
+对每个 $a_j$ 求偏导并置零，得正规方程
+\[
+          V\trans W V a=V\trans W y,\qquad V\trans W r=0 .
+\]
+$V$ 列满秩时，$V\trans W V$ 正定，解唯一。
+等权拟合取 $W=I$。若列向量已在加权内积下正交，正规方程是对角的，
+系数可以分开算。手算通常列矩，条件较差时可用加权设计矩阵 $W^{1/2}V$ 的 QR 分解直接求拟合。
+
+\ex{23}{固定模型 \texorpdfstring{$a+bx^2$}{a+b x平方} 的最小二乘}
+\begin{problem}
+已知实验数据
+\[
+ \begin{array}{c|rrrr}
+ x_i & 1 & 2 & 3 & 4\\
+ \hline
+ y_i & 10 & 30 & 50 & 80
+ \end{array}
+\]
+用最小二乘法确定模型 $P(x)=a+bx^2$ 的系数 $a,b$。
+\end{problem}
+\answer
+选基 $1,x^2$，
+计算 $\sum x_i^2=30,\ \sum x_i^4=354,\ \sum y_i=170,\ \sum x_i^2y_i=1860$，
+所以
+\[
+ \begin{pmatrix}4&30\\30&354\end{pmatrix}
+ \begin{pmatrix}a\\b\end{pmatrix}
+ =\begin{pmatrix}170\\1860\end{pmatrix}.
+\]
+行列式为 $516$，解得 $a=365/43,\ b=195/43$，
+即 $P(x)=(365+195x^2)/43$。残差向量为 $(-130,145,30,-45)\trans/43$，
+它与两列 $(1,1,1,1)\trans$ 和 $(1,4,9,16)\trans$ 均正交。
+平方和为 $950/43$，均方根约为 $2.350$。
+
+\begin{studyfigure}
+\begin{tikzpicture}
+\begin{groupplot}[study axes,
+ group style={group size=1 by 2,vertical sep=5.5mm},
+ width=.80\linewidth,xmin=.65,xmax=4.35,xtick={1,2,3,4}]
+ \nextgroupplot[height=43mm,ymin=2,ymax=89,ytick={20,40,60,80},
+  xticklabels=\empty,ylabel={$y$},
+  legend columns=2,legend style={at={(.5,1.02)},anchor=south}]
+ \addplot[teal,very thick,domain=.72:4.17,samples=55]{(365+195*x^2)/43};
+ \addlegendentry{拟合 $P(x)$}
+ \draw[amber,thick] (axis cs:1,13.0232558)--(axis cs:1,10);
+ \draw[amber,thick] (axis cs:2,26.6279070)--(axis cs:2,30);
+ \draw[amber,thick] (axis cs:3,49.3023256)--(axis cs:3,50);
+ \draw[amber,thick] (axis cs:4,81.0465116)--(axis cs:4,80);
+ \addplot[navy,only marks,mark=*,mark size=2pt] coordinates {(1,10)(2,30)(3,50)(4,80)};
+ \addlegendentry{观测点}
+ \nextgroupplot[height=29mm,ymin=-4.25,ymax=4.25,ytick={-3,0,3},
+  xlabel={$x_i$},ylabel={$r_i$}]
+ \addplot[muted,thin] coordinates {(.65,0)(4.35,0)};
+ \addplot[amber,very thick,ycomb,mark=square*,mark size=2pt]
+  coordinates {(1,-3.0232558)(2,3.3720930)(3,.6976744)(4,-1.0465116)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{\exref{23} 的拟合曲线和残差。上图橙色线段表示纵向距离，下图用零线显示每个残差的正负。}
+\label{fig:fit}
+\end{studyfigure}
+
+\ex{24}{等距对称采样求直线的常数项}
+\begin{problem}
+已知 $t=-2,-1,0,1,2$ 时的观测值依次是
+$y_{k-2},y_{k-1},y_k,y_{k+1},y_{k+2}$。用 $P(t)=a_0+a_1t$ 等权拟合，求 $a_0$。
+\end{problem}
+\answer
+因 $\sum t_i=0$，对常数项的正规方程化为 $5a_0=\sum_i y_i$，所以
+\[
+   a_0=(y_{k-2}+y_{k-1}+y_k+y_{k+1}+y_{k+2})/5.
+\]
+如需斜率，$a_1=(-2y_{k-2}-y_{k-1}+y_{k+1}+2y_{k+2})/10$。
+一般地，等权直线拟合先将自变量中心化，就可直接令均值位置处的拟合值等于样本均值。
+
+\ex{25}{指数模型的线性化拟合}
+\begin{problem}
+给定数据 $(x_0,y_0),\ldots,(x_m,y_m)$，用指数模型 $s(x)=ae^{bx}$ 拟合。
+说明如何确定 $a,b$，以及采用对数线性化需要什么条件。
+\end{problem}
+\answer
+若所有 $y_i>0$ 且取 $a>0$，对模型 $s(x)=ae^{bx}$ 取对数，
+令 $z_i=\ln y_i$、$\alpha=\ln a$，对 $z=\alpha+bx$ 做线性最小二乘。
+有 $N$ 个样本且 $x_i$ 不全相同时，
+\[
+ b=\frac{N\sum_i x_i z_i-(\sum_i x_i)(\sum_i z_i)}
+         {N\sum_i x_i^2-(\sum_i x_i)^2},\qquad
+ \alpha=\bar z-b\bar x,\qquad a=e^\alpha .
+\]
+例如 $(x,y)=(0,1),(1,3),(2,9)$ 变为 $(0,0),(1,\ln3),(2,2\ln3)$，
+所以 $a=1,\ b=\ln3$。
+这种做法最小化对数域的残差平方和。若题目明确要求原始尺度的残差最小，
+可先对固定 $b$ 求
+$a(b)=\sum_i y_i e^{b x_i}/\sum_i e^{2b x_i}$，
+再对 $b$ 做一维最小化，并根据题设处理 $a$ 的取值范围。
+零值或负值不能直接取实对数。
+
+\Needspace{26\baselineskip}
+\section{连续平方逼近、正交基与常见权函数}\label{sec:approximation}
+
+一致逼近最小化 $\norm{f-p}_\infty=\max_{x\in[a,b]}\abs{f(x)-p(x)}$。
+连续平方逼近最小化 $\int_a^b w(x)(f-p)^2\dint x$，其中 $w$ 是给定非负权函数。
+记 $\langle u,v\rangle_w=\int_a^b wuv\dint x$。
+给定空间 $\operatorname{span}\{\phi_0,\ldots,\phi_n\}$，
+最优误差与各基函数正交，即
+\[
+ \sum_j\langle\phi_i,\phi_j\rangle_w a_j
+                =\langle f,\phi_i\rangle_w\quad(0\le i\le n).
+\]
+若基已经正交，则 $a_j=\langle f,\phi_j\rangle_w/\langle\phi_j,\phi_j\rangle_w$，
+增加高阶正交项时，原有低阶系数保持原值。
+最小误差平方为
+$\norm f_w^2-\sum_j \langle f,\phi_j\rangle_w^2/\norm{\phi_j}_w^2$。
+正交多项式还提供高斯求积结点，见第~\ref{sec:gaussquad}~节。
+
+\begin{itemize}
+ \item \textbf{Legendre 多项式。} 在 $[-1,1]$ 上取 $w(x)=1$。
+ $P_0=1,\ P_1=x,\ P_2=(3x^2-1)/2,\ P_3=(5x^3-3x)/2$。
+ 递推 $(n+1)P_{n+1}=(2n+1)xP_n-nP_{n-1}$，
+ 且 $\int_{-1}^1 P_n^2\dint x=2/(2n+1)$。
+ \item \textbf{第一类 Chebyshev 多项式。} 在 $[-1,1]$ 上取
+ $w(x)=1/\sqrt{1-x^2}$。$T_0=1,\ T_1=x$，
+ $T_{n+1}=2xT_n-T_{n-1}$。换元 $x=\cos\theta$ 可将正交性化为
+ $[0,\pi]$ 上余弦函数的正交性。
+\end{itemize}
+
+\practice{在整个区间内用一次式逼近二次函数}
+\begin{problem}
+求 $x^2$ 在 $[0,1]$ 上的无权一次最佳平方逼近，写出误差的平方积分。
+\end{problem}
+\answer
+取正交基 $\phi_0=1,\ \phi_1=x-\frac12$。由基本幂函数积分，
+\[
+ \langle f,\phi_0\rangle=\tfrac13,\qquad
+ \langle f,\phi_1\rangle=\tfrac14-\tfrac16=\tfrac1{12},\qquad
+ \langle\phi_1,\phi_1\rangle=\tfrac1{12}.
+\]
+所以最优一次式是 $\frac13+(x-\frac12)=x-\frac16$，
+误差平方积分为 $\int_0^1(x^2-x+\frac16)^2\dint x=1/180$。
+
+\begin{tip}{建模题先写约束和目标函数}
+插值每条条件写成一个等式，计数时把已给的导数条件也算进去。
+拟合先按题目选基，再写残差平方和。看到“带权”“平方逼近”或“最大误差”，
+在公式里把误差度量写全。
+\end{tip}
+\chapter{数值积分}\label{ch:quadrature}
+
+\section{插值型求积与代数精度}\label{sec:quad-precision}
+
+设 $I(f)=\int_a^b f(x)\dint x$，求积公式为
+$Q(f)=\sum_{j=0}^n A_jf(x_j)$，统一用 $R=I-Q$ 表示求积误差。
+若先在互异结点 $x_j$ 上构造 Lagrange 插值，再逐项积分，则
+\[
+  A_j=\int_a^b\ell_j(x)\dint x,\qquad
+  R=\int_a^b (f(x)-L_n(x))\dint x .
+\]
+带权时把 $w(x)$ 乘进积分，权重为 $\int w(x)\ell_j(x)\dint x$。
+插值型公式至少对 $0,\ldots,n$ 次多项式精确。
+在固定的 $n+1$ 个互异结点上，这个条件也唯一确定权重。
+
+\textbf{代数精度。} 若对次数 $\le m$ 的所有多项式都精确，
+而对某个 $m+1$ 次多项式失效，则代数精度为 $m$。
+利用线性性，从 $1,x,x^2,\ldots$ 依次试起。要求权重时，
+可解矩条件 $\sum_j A_j x_j^k=\int_a^b x^k\dint x$。
+在对称区间配对称权重和结点时，奇函数在积分与求和中均相消，
+因而用中心化变量检验偶次项更方便。
+
+\textbf{分析余项。} 如果插值结点乘积在积分区间内不变号，
+可用导数的最大最小值夹住积分余项，再用连续性取一个中间点。
+结点乘积变号时，用 $\int\abs{\omega}$ 仍可得到误差上界，
+更高阶的精确余项则常要利用对称性、Hermite 插值或 Taylor 展开。
+求积上的“插值误差”须先写成 $I(f)-I(L_n)$，再选估计方法。
+
+\ex{18}{Simpson 公式的代数精度}
+\begin{problem}
+确定下列求积公式的代数精度，并给出一个首次失效次数的检验。
+\[
+ \int_a^b f(x)\dint x\approx
+ \frac{b-a}{6}\left[f(a)+4f\left(\frac{a+b}{2}\right)+f(b)\right].
+\]
+\end{problem}
+\answer
+令 $m=(a+b)/2,\ l=(b-a)/2$，换元 $x=m+lt$，$t\in[-1,1]$。
+去掉公共因子 $l$ 后，求积变为
+$Q(g)=[g(-1)+4g(0)+g(1)]/3$，其中 $g(t)=f(m+lt)$。
+常数 $1$ 与 $t^2$ 分别给出 $2,2/3$，与精确积分一致。
+$t,t^3$ 的积分与求积均为零。对 $t^4$，积分为 $2/5$，
+而公式给出 $2/3$，首次失效。因此\textbf{代数精度为 $3$}。
+
+\ex{28}{用两个内点导出开型求积权重}
+\begin{problem}
+令 $h=(b-a)/3$，$x_j=a+jh$（$j=0,1,2,3$）。
+用两点插值确定开型公式
+$\int_a^b f(x)\dint x\approx A_1 f(x_1)+A_2 f(x_2)$ 的系数 $A_1,A_2$。
+\end{problem}
+\answer
+令 $u=(x-a)/h\in[0,3]$，两个内点对应 $u=1,2$。
+两点插值基为 $2-u,\ u-1$，对应 $x_1,x_2$。
+积分得
+\[
+  A_1=h\int_0^3(2-u)\dint u=\frac{3h}{2},\qquad
+  A_2=h\int_0^3(u-1)\dint u=\frac{3h}{2}.
+\]
+所以 $Q=(b-a)[f(a+h)+f(a+2h)]/2$。
+端点不参加求值，故为开型公式。对 $g(u)=(u-1.5)^2$，
+在 $[0,3]$ 上的积分为 $9/4$，而两个内点的加权和为 $3/4$。
+考虑到常数与一次项精确，故代数精度为 $1$。
+
+\section{单区间公式及其余项}\label{sec:singlequad}
+
+取区间长度 $H=b-a$、中点 $m=(a+b)/2$。下表中的各 $\xi$ 均在区间内，
+并假定相应阶的导数连续。
+
+\begin{tabularx}{\textwidth}{@{}p{23mm}Y c Y@{}}
+\toprule
+公式 & $Q(f)$ & 代数精度 & $R=I-Q$\\
+\midrule
+左矩形 & $Hf(a)$ & $0$ & $\frac{H^2}{2} f'(\xi)$\\
+中矩形 & $H f(m)$ & $1$ & $\frac{H^3}{24}f''(\xi)$\\
+梯形 & $\frac H2[f(a)+f(b)]$ & $1$ & $-\frac{H^3}{12}f''(\xi)$\\
+Simpson & $\frac H6[f(a)+4f(m)+f(b)]$ & $3$ & $-\frac{H^5}{2880}f^{(4)}(\xi)$\\
+\bottomrule
+\end{tabularx}
+
+闭型 Newton--Cotes 公式在 $[a,b]$ 上按等距结点做插值型求积，含两个端点。
+取两个结点得梯形，取三个结点得 Simpson。
+梯形误差可由两点插值余项得到，因为 $(x-a)(x-b)\le0$，
+且 $\int_a^b (x-a)(x-b)\dint x=-H^3/6$。
+
+Simpson 余项可用三次 Hermite 多项式 $P$ 推导。
+令 $P$ 匹配 $f$ 在 $a,m,b$ 的值，并匹配 $f'(m)$。
+由 \exref{18} 知 $Q(P)=I(P)$，而数据点相同使 $Q(f)=Q(P)$。
+于是积分 Hermite 余项 $f^{(4)}(\xi_x)(x-a)(x-m)^2(x-b)/4!$。
+结点因子恒非正，积分为 $-H^5/120$，按导数最小和最大值夹逼后得到表中余项。
+
+\begin{studyfigure}
+\newcommand{\quadpanel}[2]{%
+ \nextgroupplot[title={#1}]
+ \addplot[teal,very thick,fill=teal!19,domain=0:1,samples=51]{#2}\closedcycle;
+ \addplot[navy,thick,domain=0:1,samples=61]{.35+.4*x+1.7*x^4};}
+\begin{tikzpicture}
+\begin{groupplot}[study axes,
+ group style={group size=4 by 1,horizontal sep=4.1mm},
+ width=.212\linewidth,height=34mm,scale only axis,
+ xmin=0,xmax=1,ymin=0,ymax=2.64,ytick=\empty,grid=none,
+ xtick={0,.5,1},xticklabels={$a$,$m$,$b$},enlarge x limits=false]
+ \quadpanel{左矩形}{.35}
+ \addplot[navy,only marks,mark=*,mark size=1.4pt] coordinates {(0,.35)};
+ \quadpanel{中矩形}{.65625}
+ \addplot[navy,only marks,mark=*,mark size=1.4pt] coordinates {(.5,.65625)};
+ \quadpanel{梯形}{.35+2.1*x}
+ \addplot[navy,only marks,mark=*,mark size=1.4pt] coordinates {(0,.35)(1,2.45)};
+ \quadpanel{Simpson}{.35-.875*x+2.975*x^2}
+ \addplot[navy,only marks,mark=*,mark size=1.4pt] coordinates {(0,.35)(.5,.65625)(1,2.45)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{同一小区间上的四种求积。深色曲线是被积函数，圆点是求值结点，阴影是用常数、直线或抛物线得到的近似面积。}
+\label{fig:quadrature}
+\end{studyfigure}
+
+\ex{26}{由变上限积分推导左矩形余项}
+\begin{problem}
+设 $f\in C^1[a,b]$。推导含余项的左矩形公式
+\[
+ \int_a^b f(x)\dint x=(b-a)f(a)+\frac{(b-a)^2}{2}f'(\eta),
+ \qquad \eta\in(a,b).
+\]
+\end{problem}
+\answer
+微积分基本定理给出 $f(x)-f(a)=\int_a^x f'(t)\dint t$。
+对它从 $a$ 到 $b$ 积分，交换三角区域内的积分顺序，
+\[
+ \int_a^b f(x)\dint x-(b-a)f(a)
+     =\int_a^b(b-t)f'(t)\dint t .
+\]
+权函数 $b-t$ 非负，应用带权积分中值定理得
+$R=f'(\eta)\int_a^b(b-t)\dint t=(b-a)^2 f'(\eta)/2$。
+递增函数的左矩形值偏小，与该余项符号吻合。
+
+\section{复合公式、分段数与稳定性}\label{sec:composite}
+
+把 $[a,b]$ 等分成 $n$ 个小区间，记 $h=(b-a)/n$、$x_i=a+ih$，
+$m_i=(x_i+x_{i+1})/2$。在每段上应用单区间公式再求和，
+共有如下三种常用格式。
+\begin{align*}
+ M_n&=h\sum_{i=0}^{n-1} f(m_i),\\
+ T_n&=h\left[\tfrac12 f(a)+\sum_{i=1}^{n-1}f(x_i)+\tfrac12 f(b)\right],\\
+ S_n&=\frac h6\left[f(a)+2\sum_{i=1}^{n-1} f(x_i)
+                      +4\sum_{i=0}^{n-1}f(m_i)+f(b)\right].
+\end{align*}
+上式依次需要 $n$、$n+1$、$2n+1$ 个不同的函数值。
+设 $M_p=\max_{[a,b]}\abs{f^{(p)}}$，误差绝对值上界依次为
+\[
+  \frac{b-a}{24}h^2 M_2,\qquad
+  \frac{b-a}{12}h^2 M_2,\qquad
+  \frac{b-a}{2880}h^4 M_4 .
+\]
+若 Simpson 的步长记成相邻求值点之间的距离 $\Delta=h/2$，
+就有偶数个小间隔，且同一个上界写成 $(b-a)\Delta^4 M_4/180$。
+
+\ex{27}{推导复合中矩形的带符号余项}
+\begin{problem}
+若 $f\in C^2[a,b]$、$h=(b-a)/n$，求复合中矩形公式
+\[
+ \int_a^b f(x)\dint x\approx
+ h\sum_{j=0}^{n-1} f\bigl(a+(j+\tfrac12)h\bigr)
+\]
+的截断误差，约定为精确积分减去求积值。
+\end{problem}
+\answer
+在每个中点 $m_i$ 展开，
+$f(m_i+t)=f(m_i)+t f'(m_i)+t^2 f''(\xi_t)/2$，
+其中 $-h/2\le t\le h/2$。一次项积分为零。
+二次项可用该小区间上 $f''$ 的最小值和最大值夹住，
+而 $\frac12\int_{-h/2}^{h/2}t^2\dint t=h^3/24$，
+故单段误差为 $h^3f''(\xi_i)/24$。
+逐段相加并用 $f''$ 的连续性，把 $n$ 个值的平均写作 $f''(\xi)$，
+\[
+      I-M_n=\frac{h^3}{24}\sum_{i=0}^{n-1}f''(\xi_i)
+            =\frac{b-a}{24}h^2 f''(\xi).
+\]
+对凸函数，误差为非负，梯形公式的误差则为非正。
+
+\textbf{稳定性与收敛性。}
+若每个节点值的扰动满足 $\abs{\delta f_j}\le\eta$，
+则求积结果扰动不超过 $\eta\sum_j\abs{A_j}$。
+权重非负且常数精确时，该上界为 $\eta(b-a)$。
+网格加密时，复合中矩形、梯形和 Simpson 对连续函数收敛，
+可用一致连续性控制每段上函数值的变化。
+有足够光滑性时，可用上面的导数界说明具体收敛阶。
+大区间出现尖峰、较快振荡或不光滑点时，可先在这些位置划分区间，
+再按各段的平滑程度选择步长和求积法。
+
+\section{Gauss 求积与移区间}\label{sec:gaussquad}
+
+若权函数可积且几乎处处为正，$n$ 个节点的高斯公式可做到 $2n-1$ 次代数精度。
+取相对于 $w$ 的 $n$ 次首一正交多项式 $p_n$，
+其 $n$ 个互异内点零点为求积结点，权重按插值基积分确定。
+证明时把次数不超过 $2n-1$ 的多项式 $p$ 除以 $p_n$，
+写成 $p=q p_n+r$，其中 $\deg q,\deg r\le n-1$。
+$q p_n$ 的积分由正交性为零，在节点的求积值也为零，$r$ 由插值型公式精确积分。
+另一方面，$p_n^2$ 的求积值为零，积分严格为正，所以 $2n$ 次已经失效。
+还可对 $\ell_j^2$ 使用公式的精确性，得到
+$A_j=\int_a^b w(x)\ell_j(x)^2\dint x>0$。
+
+当 $w=1$，标准区间是 $[-1,1]$，用 Legendre 多项式的零点。
+两点 Gauss 的 $t_\pm=\pm1/\sqrt3$ 来自 $P_2$，权重由对称性和常数矩确定，均为 $1$。
+若要用三点公式，$t=0,\ \pm\sqrt{3/5}$，权重分别为 $8/9,\ 5/9,\ 5/9$。
+从标准区间映射到 $[a,b]$ 时，
+\[
+ x=m+lt,\quad m=(a+b)/2,\quad l=(b-a)/2,\qquad
+ I\approx l\sum_j A_j f(m+lt_j).
+\]
+\begin{studyfigure}
+\begin{tikzpicture}[x=4.8cm,y=.85cm,font=\small,>=Latex]
+ \node[text=muted,anchor=east] at (-1.11,1.28) {标准区间};
+ \node[text=muted,anchor=east] at (-1.11,0) {原区间};
+ \draw[navy,semithick] (-1,1.28)--(1,1.28);
+ \draw[navy,semithick] (-1,0)--(1,0);
+ \foreach \pos/\toptxt/\bottxt in {-1/{-1}/{a},0/{0}/{m},1/{1}/{b}}{
+  \draw[navy,thin] (\pos,1.21)--(\pos,1.35) node[above=1.2pt] {$\toptxt$};
+  \draw[navy,thin] (\pos,.07)--(\pos,-.07) node[below=1.2pt] {$\bottxt$};
+ }
+ \foreach \pos/\toptxt/\bottxt in {
+  -.57735/{-1/\sqrt3}/{m-l/\sqrt3},.57735/{1/\sqrt3}/{m+l/\sqrt3}}{
+  \draw[teal!75,densely dashed,->] (\pos,1.28)--(\pos,0);
+  \fill[teal] (\pos,1.28) circle[radius=2.5pt] node[above=3pt] {$\toptxt$};
+  \fill[teal] (\pos,0) circle[radius=2.5pt] node[below=3pt] {$\bottxt$};
+ }
+ \node[text=muted,fill=white,inner sep=2pt] at (0,.65) {$x=m+lt$};
+\end{tikzpicture}
+\caption{两点 Gauss 的结点映射。标准区间内两个权重均为 $1$，换到 $[a,b]$ 后权重均为 $l=(b-a)/2$。}
+\label{fig:gauss}
+\end{studyfigure}
+
+若原积分带权，要重新核对变换后的权函数与公式的权函数是否匹配。
+若 $f\in C^{2n}$，在 Gauss 节点同时匹配函数值和一阶导数，
+积分 Hermite 余项可得
+\[
+ I-Q=\frac{f^{(2n)}(\xi)}{(2n)!}\int_a^b w(x)p_n(x)^2\dint x .
+\]
+无权两点公式在 $[a,b]$ 上余项为 $(b-a)^5 f^{(4)}(\xi)/4320$，
+可在标准区间上积分 $(t^2-1/3)^2$ 得 $8/45$，再乘换元产生的比例因子。
+
+\ex{29}{复合梯形要多少个值，两点 Gauss 怎样代入}
+\begin{problem}
+给定 $I=\int_1^3 e^x\sin x\dint x$。
+（1）用复合梯形公式计算时，为将误差控制在 $10^{-3}$ 以下，
+按先验误差界需要计算多少个不同的函数值？
+（2）用两点 Gauss 公式给出 $I$ 的近似值。
+\end{problem}
+\answer
+被积函数的二阶导数是 $f''(x)=2e^x\cos x$。
+要求用先验误差界保证 $\abs{I-T_n}<10^{-3}$，由 $h=2/n$ 得
+\[
+ \abs{I-T_n}\le\frac{2M_2}{3 n^2}.
+\]
+若用容易估计的 $M_2\le2e^3$，只需 $n>\sqrt{4e^3/(3\times10^{-3})}\approx163.648$，
+取 $n=164$，即求 $165$ 个不同的函数值。
+若求精确的导数最大值，$e^x\cos x$ 在 $[1,3]$ 上严格递减，
+因为 $\cos x-\sin x<0$。绝对值的最大值取在两端之一。
+比较得 $M_2=-2e^3\cos3\approx39.76906$。
+此时界要求 $n>162.8272$，取 $n=163$ 即可，\textbf{共 $164$ 次函数求值}。
+这里的最小分段数是按该先验界算出的保证值。
+
+两点 Gauss 映射用 $m=2,\ l=1$，故
+\begin{align*}
+ G_2&=f(2-1/\sqrt3)+f(2+1/\sqrt3)\\
+    &\approx 11.14149464.
+\end{align*}
+可用附录原函数 $\frac12 e^x(\sin x-\cos x)$ 核对，
+$I\approx10.95017031$，所以这一次两点公式的实际绝对误差约为 $0.19132433$。
+若题目要求两点公式也满足给定误差，可考虑把它复合使用并另行估计。
+
+\section{Richardson 外推与 Romberg 积分}\label{sec:romberg}
+
+若 $I=Q(h)+c h^p+\bigO(h^{p+s})$，$s>0$，把 $h$ 和 $h/2$ 的式子联立，
+消去 $c h^p$ 得
+\[
+ I=\frac{2^p Q(h/2)-Q(h)}{2^p-1}+\bigO(h^{p+s}) .
+\]
+在主误差项占优时，$\abs{Q(h/2)-Q(h)}/(2^p-1)$ 可估计细网格误差。
+用复合梯形的偶次幂误差展开反复外推就是 Romberg 法。
+令 $R_{k,0}=T_{2^k}$，则
+\[
+ R_{k,j}=R_{k,j-1}+
+        \frac{R_{k,j-1}-R_{k-1,j-1}}{4^j-1},\qquad 1\le j\le k .
+\]
+每加密一倍网格可复用原节点，每列消去一个领先的偶次幂误差项。
+第一列外推 $(4T_{2n}-T_n)/3$ 等于逐段 Simpson。
+外推阶数依赖高阶光滑性，遇到奇异点先判断是否需要分段或换元。
+
+\practice{三级网格外推}
+\begin{problem}
+对 $I=\int_0^1 e^x\dint x$，计算分成 $1,2,4$ 段时的复合梯形值，
+再外推两列，求最高阶近似及其误差。
+\end{problem}
+\answer
+依次加入新节点，得到下表。
+\begin{center}
+\begin{tabular}{@{}r r r r@{}}
+\toprule
+$k$ & $R_{k,0}$ & $R_{k,1}$ & $R_{k,2}$\\
+\midrule
+0 & 1.859140914 & &\\
+1 & 1.753931092 & 1.718861152 &\\
+2 & 1.727221905 & 1.718318842 & 1.718282688\\
+\bottomrule
+\end{tabular}
+\end{center}
+例如 $R_{1,1}=R_{1,0}+(R_{1,0}-R_{0,0})/3$。
+第二次外推分母是 $15$，所得 $R_{2,2}$ 与 $e-1\approx1.718281828$ 的差约为 $8.59\times10^{-7}$。
+\chapter{数值微分与常微分方程}\label{ch:ode}
+
+\section{差分公式、截断余项与舍入误差}\label{sec:differentiation}
+
+在 $x$ 附近等距取点，步长 $h>0$。对足够光滑的 $f$，将 $f(x\pm h)$
+在 $x$ 展开，可得下表。表中最后一列为\textbf{精确导数减去差分值}的主项。
+
+\begin{tabularx}{\textwidth}{@{}p{26mm}Y c Y@{}}
+\toprule
+公式 & 差分值 & 阶数 & 截断误差主项\\
+\midrule
+前向一阶导数 & $[f(x+h)-f(x)]/h$ & $1$ & $-h f''(x)/2$\\
+后向一阶导数 & $[f(x)-f(x-h)]/h$ & $1$ & $h f''(x)/2$\\
+中心一阶导数 & $[f(x+h)-f(x-h)]/(2h)$ & $2$ & $-h^2 f'''(x)/6$\\
+中心二阶导数 & $[f(x+h)-2f(x)+f(x-h)]/h^2$ & $2$ &
+ $-h^2 f^{(4)}(x)/12$\\
+\bottomrule
+\end{tabularx}
+
+阶数指精确算术下，步长趋零时截断误差的衰减阶。
+中心形式的对称性使奇次项或偶次项成对抵消。
+例如 $f(x)=x^3$ 在 $x=1$ 处，
+前向差分是 $3+3h+h^2$，中心差分是 $3+h^2$，精确值为 $3$。
+若中心一阶差分只有输入误差，每个函数值受扰不超过 $\eta$，
+则差分结果最大受扰 $\eta/h$。总误差可用 $C h^2+\eta/h$ 估计。
+步长减小时截断误差缩小，函数值的扰动却可能被 $1/h$ 放大。
+若表值只有固定小数位，应在两类误差之间选合适的步长。
+
+\ex{30}{推导四阶中心一阶微分公式的误差}
+\begin{problem}
+推导下面四阶中心差分求一阶导数的截断误差。
+\[
+ D_hf(x_0)=\frac{f(x_0-2h)-8f(x_0-h)+8f(x_0+h)-f(x_0+2h)}{12h}
+ \ \approx f'(x_0).
+\]
+\end{problem}
+\answer
+对各项在 $x_0$ 展开。按位置 $j=-2,-1,1,2$ 取原权重 $c_j=1,-8,8,-1$，
+则 $k=0,1,2,3,4,5$ 的矩 $\sum_j c_j j^k$ 分别为 $0,12,0,0,0,-48$。
+因此 $f\in C^7$ 时，
+\[
+ D_h f(x_0)= f'(x_0)-\frac{h^4}{30}f^{(5)}(x_0)+\bigO(h^6).
+\]
+也可以给出只要求 $f\in C^5$ 的带中间点余项。
+令 $P_4$ 是以 $x_0$ 为中心的五点插值式。对次数 $\le4$ 的多项式，
+上述矩条件给出精确导数，所以 $P'_4(x_0)=D_h f(x_0)$。
+取 $\omega(t)=\prod_{j=-2}^2(t-x_0-jh)$，有 $\omega'(x_0)=4h^4$。
+令 $g=f-P_4-C\omega$，选 $C=(f'(x_0)-P'_4(x_0))/\omega'(x_0)$。
+$g$ 在五个结点为零，中心结点还满足 $g'(x_0)=0$。
+反复使用 Rolle 定理得 $g^{(5)}(\xi)=0$，从而
+\[
+     f'(x_0)-D_h f(x_0)=\frac{h^4}{30} f^{(5)}(\xi).
+\]
+也可从中心差分外推得到同一公式。若 $D^c_h=[f(x_0+h)-f(x_0-h)]/(2h)$，
+则 $(4D^c_h-D^c_{2h})/3$ 消去二阶主误差项。
+
+\section{初值问题的 Euler 公式与 RK 方法}\label{sec:ivp}
+
+考虑 $y'=f(x,y)$、$y(x_0)=y_0$。精确解满足
+$y(x_{n+1})=y(x_n)+\int_{x_n}^{x_{n+1}} f(t,y(t))\dint t$。
+离散方法用已知值或阶段斜率估计这段积分。
+
+\ex{32}{Euler、改进 Euler 与高阶方程的差分格式}
+\begin{problem}
+说明 Euler 法和改进 Euler 法的特点及计算格式。
+对 $y^{(n)}=F(x,y,y',\ldots,y^{(n-1)})$ 的初值问题，
+说明如何化为一阶方程组并构造有限差分迭代。
+\end{problem}
+\answer
+显式 Euler 用左端斜率，格式为 $y_{n+1}=y_n+h f(x_n,y_n)$。
+它也可从 $(y_{n+1}-y_n)/h=f(x_n,y_n)$ 推得。
+后退 Euler 用右端斜率，需解 $y_{n+1}=y_n+h f(x_{n+1},y_{n+1})$。
+隐式梯形法同时用两个端点的斜率，求解
+$y_{n+1}=y_n+\frac h2[f(x_n,y_n)+f(x_{n+1},y_{n+1})]$。
+改进 Euler 法先作一次显式 Euler 预测，再用预测值算右端斜率并校正一次，
+\[
+ y_{n+1}^{\mathrm{pred}}=y_n+h f(x_n,y_n),\qquad
+ y_{n+1}=y_n+\frac h2\big[f(x_n,y_n)+f(x_{n+1},y_{n+1}^{\mathrm{pred}})\big].
+\]
+显式 Euler 每步一个斜率，全局一阶。改进 Euler 每步两个斜率，全局二阶，
+属于显式二阶段 Runge--Kutta 方法。隐式梯形也是二阶，但未知的右端值通过方程求出。
+高阶常微分方程的有限差分格式见第~\ref{sec:odesystem}~节。
+
+\begin{studyfigure}
+\begin{tikzpicture}
+\begin{axis}[study axes,width=.84\linewidth,height=53mm,
+ xmin=-.017,xmax=.57,ymin=.95,ymax=1.75,xtick={0,.25,.5},
+ ytick={1,1.25,1.5,1.75},xlabel={$x$},ylabel={$y$},
+ legend columns=3,legend style={at={(.5,1.03)},anchor=south}]
+ \addplot[muted!70,densely dashed,forget plot] coordinates {(.5,.95)(.5,1.67)};
+ \addplot[navy,very thick,domain=0:.54,samples=65]{exp(x)};
+ \addlegendentry{精确解}
+ \addplot[amber,thick,domain=0:.5,samples=2]{1+x};
+ \addlegendentry{显式 Euler}
+ \addplot[teal,very thick,dashed,domain=0:.5,samples=2]{1+1.25*x};
+ \addlegendentry{改进 Euler}
+ \addplot[amber,only marks,mark=square*,mark size=2.2pt,forget plot] coordinates {(.5,1.5)};
+ \addplot[teal,only marks,mark=triangle*,mark size=2.3pt,forget plot] coordinates {(.5,1.625)};
+ \addplot[navy,only marks,mark=*,mark size=1.85pt,forget plot]
+  coordinates {(0,1)(.5,1.64872127)};
+\end{axis}
+\end{tikzpicture}
+\caption{从 $y'=y,\ y(0)=1$ 走一步 $h=0.5$。Euler 用左端斜率 $1$ 得 $1.5$。改进 Euler 用预测斜率 $1.5$ 与左端斜率取平均，得 $1.625$。}
+\label{fig:euler}
+\end{studyfigure}
+
+\subsection*{二阶 Runge--Kutta 怎样配系数}
+
+取 $K_1=f(x_n,y_n)$，$K_2=f(x_n+ch,y_n+chK_1)$，
+令 $y_{n+1}=y_n+h(b_1K_1+b_2K_2)$。
+由链式法则，真解展开有
+\[
+ y(x+h)=y(x)+h f+\tfrac12 h^2(f_x+f_yf)+\bigO(h^3).
+\]
+而 $K_2=f+ch(f_x+f_yf)+\bigO(h^2)$。对齐系数得 $b_1+b_2=1$、
+$b_2c=1/2$。取 $c=1$、$b_1=b_2=1/2$ 为改进 Euler。
+取 $c=1/2$、$b_1=0,b_2=1$ 为显式中点法。
+
+\subsection*{经典四阶 Runge--Kutta}
+
+写出四个阶段，$K_i$ 均表示斜率，
+\begin{align*}
+ K_1&=f(x_n,y_n),&
+ K_2&=f(x_n+h/2,y_n+hK_1/2),\\
+ K_3&=f(x_n+h/2,y_n+hK_2/2),&
+ K_4&=f(x_n+h,y_n+hK_3),\\
+ y_{n+1}&=y_n+\frac h6(K_1+2K_2+2K_3+K_4).
+\end{align*}
+RK4 每步四次斜率计算，光滑情形下全局误差为四阶。
+这些都是单步公式，只用当前点与本步阶段值。
+常见的两步 Adams--Bashforth 法为
+$y_{n+1}=y_n+\frac{h}{2}(3f_n-f_{n-1})$，$f_j=f(x_j,y_j)$。
+它用先前两步的斜率作线性外推，每步可复用一个旧斜率，起步需要另求 $y_1$。
+
+\ex{31}{把积分上限函数变成初值问题}
+\begin{problem}
+将 $y(x)=e^{-x^2}\int_0^x e^{t^2}\dint t$ 化成常微分方程初值问题，
+并写出一种二阶数值方法的迭代格式。
+\end{problem}
+\answer
+对 $y(x)$ 用乘积法则与变上限积分求导，
+\[
+ y'(x)=-2x\,e^{-x^2}\int_0^x e^{t^2}\dint t+e^{-x^2}e^{x^2}
+      =1-2xy(x),\qquad y(0)=0 .
+\]
+选改进 Euler 作为二阶方法。每步算
+\[
+ K_1=1-2x_ny_n,\qquad K_2=1-2(x_n+h)(y_n+hK_1),\qquad
+ y_{n+1}=y_n+\tfrac h2(K_1+K_2).
+\]
+例如取 $h=0.1$，首步 $K_1=1$、$K_2=0.98$，
+得到 $y(0.1)\approx0.099$。
+
+\section{局部误差、全局误差与绝对稳定性}\label{sec:ode-stability}
+
+将一步更新写作 $y_{n+1}=\Psi_h(x_n,y_n)$。
+若起点换成精确值，单步产生的误差为
+\[
+ d_{n+1}=y(x_{n+1})-\Psi_h(x_n,y(x_n)).
+\]
+有的教材称 $d_{n+1}/h$ 为局部截断误差，使用该记号时阶数比 $d_{n+1}$ 低一阶。
+隐式格式也常直接把精确解代入公式，写出等式两边的残差。
+例如隐式梯形的代入残差为 $-h^3y'''(\xi)/12$，来自梯形对 $y'$ 的积分余项。
+右端对 $y$ 局部 Lipschitz 时，小步长下该残差与单步误差同阶。
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+方法 & 单步误差 $d_{n+1}$ & 全局误差\\
+\midrule
+前向或后退 Euler & $\bigO(h^2)$ & $\bigO(h)$\\
+隐式梯形、改进 Euler、显式中点 & $\bigO(h^3)$ & $\bigO(h^2)$\\
+经典 RK4 & $\bigO(h^5)$ & $\bigO(h^4)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+全局误差 $e_n=y(x_n)-y_n$ 包含此前各步误差的累积与传播。
+若一步增量函数对 $y$ 的 Lipschitz 常数有统一上界 $L$，
+且 $\abs{d_{n+1}}\le C h^{p+1}$，可得
+$\abs{e_{n+1}}\le(1+Lh)\abs{e_n}+Ch^{p+1}$。
+在固定区间长度 $T$ 内展开此递推，用 $(1+Lh)^n\le e^{LT}$
+即可得全局误差 $\bigO(h^p)$（精确初值，或初值误差同阶）。
+这解释了单步的 $\bigO(h^{p+1})$ 为何通常对应全局 $p$ 阶。
+
+\subsection*{用测试方程判断固定步长的稳定性}
+
+对 $y'=\lambda y$，记 $z=h\lambda$。一步法给出 $y_{n+1}=R(z)y_n$，
+初值扰动也乘 $R(z)$。要求扰动逐步衰减时须有 $\abs{R(z)}<1$。
+若题目以扰动有界定义边界，可补充 $\abs{R(z)}=1$ 的情形。
+\begin{tabularx}{\textwidth}{@{}p{41mm}Y Y@{}}
+\toprule
+方法 & 放大因子 $R(z)$ & 实数 $\lambda<0$ 的衰减条件\\
+\midrule
+前向 Euler & $1+z$ & $0<h\abs{\lambda}<2$\\
+后退 Euler & $(1-z)^{-1}$ & 任意 $h>0$\\
+隐式梯形 & $(1+z/2)/(1-z/2)$ & 任意 $h>0$\\
+改进 Euler、显式中点 & $1+z+z^2/2$ & $0<h\abs{\lambda}<2$\\
+经典 RK4 & $\sum_{j=0}^4 z^j/j!$ & 用 $\abs{R(z)}<1$ 检验\\
+\bottomrule
+\end{tabularx}
+
+\begin{studyfigure}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Latex]
+ \foreach \offset/\method/\formula/\case in {
+  0/{前向 Euler}/{\abs{1+z}<1}/0,
+  4.84/{后退 Euler}/{\abs{1-z}>1}/1,
+  9.68/{隐式梯形}/{\operatorname{Re}z<0}/2} {
+  \begin{scope}[shift={(\offset,0)}]
+   \node[text=navy,font=\small\bfseries] at (0,1.65) {\method};
+   \begin{scope}
+    \clip (-2.21,-1.31) rectangle (2.21,1.31);
+    \ifcase\case
+     \fill[teal!23] (-1,0) circle[radius=1];
+    \or
+     \path[fill=teal!23,even odd rule] (-2.21,-1.31) rectangle (2.21,1.31) (1,0) circle[radius=1];
+    \or
+     \fill[teal!23] (-2.21,-1.31) rectangle (0,1.31);
+    \fi
+   \end{scope}
+   \draw[muted!43] (-2.21,-1.31) rectangle (2.21,1.31);
+   \draw[muted!80,->] (-2.21,0)--(2.15,0);
+   \draw[muted!80,->] (0,-1.31)--(0,1.27);
+   \ifcase\case
+    \draw[teal,thick,densely dashed] (-1,0) circle[radius=1];
+   \or
+    \draw[teal,thick,densely dashed] (1,0) circle[radius=1];
+   \or
+    \draw[teal,thick,densely dashed] (0,-1.26)--(0,1.24);
+   \fi
+   \foreach \v in {-2,-1,0,1,2}{
+    \draw[muted] (\v,-.055)--(\v,.055);
+    \node[font=\scriptsize,anchor=north,fill=white,inner sep=.75pt] at (\v,-.115) {$\v$};
+   }
+   \node[font=\scriptsize,anchor=east,fill=white,inner sep=1pt] at (2.13,.20) {$\operatorname{Re}z$};
+   \node[font=\scriptsize,anchor=west,fill=white,inner sep=1pt] at (.13,1.12) {$\operatorname{Im}z$};
+   \node at (0,-1.64) {$\formula$};
+  \end{scope}
+ }
+\end{tikzpicture}
+\caption{测试方程 $y'=\lambda y$ 的绝对稳定域。阴影表示 $z=h\lambda$ 满足 $\abs{R(z)}<1$ 的区域，虚线边界对应 $\abs{R(z)}=1$。}
+\label{fig:stability}
+\end{studyfigure}
+
+\practice{固定步长稳定与步长趋零收敛}
+\begin{problem}
+对 $y'=-y,\ y(0)=1$，写出显式 Euler 和隐式梯形的离散解。
+判断显式 Euler 取 $h=2.1$ 时扰动是否衰减，并比较 $h\to0$ 时两法的收敛精度。
+\end{problem}
+\answer
+对 $y'=-y,\ y(0)=1$，显式 Euler 的 $y_n=(1-h)^n$。
+固定 $h=2.1$ 时，$R=-1.1$，扰动放大。固定 $x=nh$ 并令 $h\to0$ 时，
+$n\ln(1-h)\to-x$，故数值解收敛到 $e^{-x}$。
+隐式梯形给出 $y_n=[(2-h)/(2+h)]^n$，
+按同样思路对数展开得 $\ln[(2-h)/(2+h)]=-h+\bigO(h^3)$，
+在固定 $x$ 处说明其二阶精度。
+可见绝对稳定考察固定的 $h\lambda$，收敛考察固定区间上 $h\to0$ 的误差。
+
+\section{高阶初值问题和一阶方程组}\label{sec:odesystem}
+
+对 $y^{(m)}=F(x,y,y',\ldots,y^{(m-1)})$，
+令 $u_1=y,\ u_2=y',\ldots,u_m=y^{(m-1)}$，则
+\[
+ u_1'=u_2,\quad u_2'=u_3,\quad\ldots,\quad
+ u_{m-1}'=u_m,\qquad u_m'=F(x,u_1,\ldots,u_m).
+\]
+把各阶初值放入向量 $U_0$。若原来就是一阶方程组，直接写成
+$U'=G(x,U)$。在每个分量用前向差分就是
+$U_{n+1}=U_n+hG(x_n,U_n)$。
+RK 则把单个 $y$ 替成向量 $U$、$f$ 替成向量右端 $G$。
+每个阶段在同一个时间和同一组阶段值上计算所有分量，
+形成完整的 $K_i$ 后，再进入下一阶段。
+
+\ex{33}{三阶方程用步长 \texorpdfstring{$0.1$}{0.1} 做显式 Euler}
+\begin{problem}
+用步长 $h=0.1$ 的显式 Euler 法求以下初值问题在 $[0,1]$ 上的网格解。
+\[
+ \begin{cases}
+ y'''+y^2y'-x^2=0,\\
+ y(0)=1,\quad y'(0)=-1,\quad y''(0)=2 .
+ \end{cases}
+\]
+\end{problem}
+\answer
+令 $Y=y,\ V=y',\ W=y''$，有 $Y'=V,\ V'=W,\ W'=x^2-Y^2V$。
+给定 $h=0.1$ 时，
+\[
+ \begin{aligned}
+ Y_{n+1}&=Y_n+0.1 V_n,\\
+ V_{n+1}&=V_n+0.1 W_n,\\
+ W_{n+1}&=W_n+0.1(x_n^2-Y_n^2 V_n).
+ \end{aligned}
+\]
+第一步用 $(1,-1,2)$ 同时更新，得到 $(0.9,-0.8,2.1)$。
+第二步用 $x_1=0.1$ 与第一步的向量，得到 $(0.82,-0.59,2.1658)$。
+全区间计算如下，中间运算保留未舍入值。
+\begin{center}
+\small
+\begin{tabular}{@{}r r r r@{}}
+\toprule
+$x_n$ & $Y_n$ & $V_n$ & $W_n$\\
+\midrule
+0.0 & 1.00000000 & -1.00000000 & 2.00000000\\
+0.1 & 0.90000000 & -0.80000000 & 2.10000000\\
+0.2 & 0.82000000 & -0.59000000 & 2.16580000\\
+0.3 & 0.76100000 & -0.37342000 & 2.20947160\\
+0.4 & 0.72365800 & -0.15247284 & 2.24009714\\
+0.5 & 0.70841072 &  0.07153687 & 2.26408185\\
+0.6 & 0.71556440 &  0.29794506 & 2.28549180\\
+0.7 & 0.74535891 &  0.52649424 & 2.30623605\\
+0.8 & 0.79800833 &  0.75711784 & 2.32598614\\
+0.9 & 0.87372012 &  0.98971646 & 2.34177156\\
+1.0 & 0.97269176 &  1.22389361 & 2.34721791\\
+\bottomrule
+\end{tabular}
+\end{center}
+因此 Euler 解在右端为 $y(1)\approx0.97269176$。
+同一方程也可练习向量 RK2。改进 Euler 的首步用
+$K_1=(-1,2,1)\trans$，预测向量为 $(0.9,-0.8,2.1)\trans$，
+$K_2=(-0.8,2.1,0.658)\trans$，平均后得到
+$(0.91,-0.795,2.0829)\trans$。
+
+\newpage
+\section{二阶方程的中心差分}\label{sec:bvp}
+
+若 $y''=p(x)y'+q(x)y+r(x)$，$y(a)=\alpha,\ y(b)=\beta$，
+令 $x_i=a+ih$，$Y_0=\alpha,\ Y_n=\beta$，在每个内部点用中心差分代入，
+\[
+ \frac{Y_{i+1}-2Y_i+Y_{i-1}}{h^2}
+   =p_i\frac{Y_{i+1}-Y_{i-1}}{2h}+q_iY_i+r_i .
+\]
+整理为
+\[
+ (1+\tfrac h2p_i)Y_{i-1}+(-2-h^2q_i)Y_i
+        +(1-\tfrac h2p_i)Y_{i+1}=h^2r_i .
+\]
+将两个已知端值移到右端，剩下内部点对应的三对角线性方程组，
+主元合适时可用追赶法。中心近似的局部残差为 $\bigO(h^2)$，
+得到全局二阶还需要离散边值问题稳定。
+若题目给的是二阶\textbf{初值}，可设 $V=y'$，用上一节的向量显式差分或 RK 逐点推进。
+对形如 $y''=F(x,y)$ 的初值问题，也可以直接用中心格式
+$Y_{i+1}=2Y_i-Y_{i-1}+h^2F(x_i,Y_i)$。
+由初始位移 $\alpha$ 和速度 $\beta$，用 Taylor 启动
+$Y_0=\alpha$、$Y_1=\alpha+h\beta+\frac12h^2 F(x_0,\alpha)$，
+随后用两个已知点递推下一点。
+
+\practice{把二阶边值问题变成三对角方程}
+\begin{problem}
+给定 $y''=-2,\ y(0)=y(1)=0$，取 $h=1/3$。列出内部网格点的中心差分方程，
+求近似解并与精确解比较。
+\end{problem}
+\answer
+取两个内部点的未知量为 $Y_1,Y_2$，
+差分给出 $-2Y_1+Y_2=-2/9$、$Y_1-2Y_2=-2/9$，解得
+$Y_1=Y_2=2/9$。精确解 $x(1-x)$ 是二次函数，
+所以这个例子的二阶中心差分在网格上恰好精确。
+
+\begin{tip}{微分方程计算题的核对顺序}
+写明初值或边值，标清步长和首步。对方程组同时检查各分量使用的时间下标。
+若题目问阶数，写出单步误差与全局误差。若问绝对稳定范围，先在测试方程上求 $R(h\lambda)$。
+\end{tip}
+\appendix
+\ctexset{chapter={name={附录\space,},number=\Alph{chapter}}}
+\chapter{微积分公式与推导工具}\label{app:calculus}
+
+\section{介值定理、Rolle 定理与微分中值定理}
+
+\begin{itemize}
+ \item \textbf{介值定理。} $f\in C[a,b]$ 时，介于 $f(a)$ 与 $f(b)$ 之间的值
+ 可在区间内取到。取目标值为零，即得二分法的存在性条件。
+ 闭区间上的连续函数还取得最大和最小值。
+ \item \textbf{Rolle 定理。} $f$ 在 $[a,b]$ 连续、$(a,b)$ 可导且 $f(a)=f(b)$，
+ 则存在 $\xi\in(a,b)$ 使 $f'(\xi)=0$。
+ 若 $g$ 有多个零点，$g'$ 在每对相邻互异零点之间至少有一个零点。
+ 若 $g,g',\ldots,g^{(r-1)}$ 在同一点为零，则求导后该点至少还有 $r-1$ 个零点重数。
+ 因此有 $N+1$ 个计重数零点时，反复使用可得某处 $g^{(N)}(\xi)=0$。
+ 插值与数值微分的余项常用这一步。
+ \item \textbf{Lagrange 中值定理。} 在同样连续与可导的前提下，
+ $f(b)-f(a)=f'(\xi)(b-a)$。可用它把导数上界变成 Lipschitz 常数，
+ 或把导数下界和方程残差变成根误差界。
+ \item \textbf{Cauchy 中值定理。} 对满足上述连续可导条件的 $f,g$，
+ 存在 $\xi$ 使
+ $[f(b)-f(a)]g'(\xi)=[g(b)-g(a)]f'(\xi)$。
+\end{itemize}
+
+\section{Taylor 展开、常见极限与误差阶}
+
+记 $C^k[a,b]$ 为到 $k$ 阶导数连续。若 $f\in C^{n+1}$ 且包含 $x,x+h$ 的区间有效，
+\begin{align*}
+ f(x+h)
+ &=\sum_{j=0}^n\frac{h^j}{j!} f^{(j)}(x)
+      +\frac{h^{n+1}}{(n+1)!}f^{(n+1)}(\xi),\\
+ \text{同一余项也可写为}\qquad
+ R_n
+ &=\frac{1}{n!}\int_x^{x+h}(x+h-t)^n f^{(n+1)}(t)\dint t .
+\end{align*}
+第一行是 Lagrange 余项，其中 $\xi$ 在 $x$ 与 $x+h$ 之间。第二行是积分余项。
+求差分截断误差时，保留直到第一项未被抵消的次数。
+基于原点的常用展开为
+\begin{align*}
+ e^z&=1+z+\tfrac12z^2+\tfrac16 z^3+\tfrac1{24}z^4+\bigO(z^5),\\
+ \sin z&=z-\tfrac16 z^3+\tfrac1{120} z^5+\bigO(z^7),\\
+ \cos z&=1-\tfrac12z^2+\tfrac1{24}z^4+\bigO(z^6),\\
+ \ln(1+z)&=z-\tfrac12z^2+\tfrac13z^3+\bigO(z^4),\\
+ (1+z)^\alpha&=1+\alpha z+\tfrac12\alpha(\alpha-1)z^2+\bigO(z^3).
+\end{align*}
+常用极限 $\sin z/z\to1,\ \ln(1+z)/z\to1$。
+固定 $t$ 时，$(1+ch)^{t/h}\to e^{ct}$ 可先取对数证明。
+对 $0\le q<1$，$\sum_{k=m}^{\infty}q^k=q^m/(1-q)$，
+可用于迭代尾项估计。$E(h)=\bigO(h^p)$ 指充分小的 $h$ 下有
+$\abs{E(h)}\le C\abs h^p$，常数 $C$ 与 $h$ 无关。
+若 $E(h)/h^p$ 趋于非零常数，则 $h^p$ 是领先阶。
+
+向量函数的线性项为 $J_F(X)s$。若 $J_F$ 局部 Lipschitz，
+则 $F(X+s)=F(X)+J_F(X)s+\bigO(\norm{s}^2)$。
+标量多元函数的线性项为 $\nabla f(X)\trans s$。
+若 $y'=f(x,y)$，对两边关于 $x$ 求导可得 $y''=f_x+f_y f$。
+这些形式分别用于方程组 Newton 法、拟合目标和二阶 RK 的推导。
+
+\section{基本导数与常用原函数}
+
+下表的积分均省略常数 $C$。变量须在函数的实数定义域内，
+例如 $\ln x$ 要求 $x>0$。
+
+\begin{tabularx}{\textwidth}{@{}Y Y@{}}
+\toprule
+导数 & 常用原函数\\
+\midrule
+$(x^p)'=p x^{p-1}$ &
+$\displaystyle \int x^p \dint x=\frac{x^{p+1}}{p+1}\quad(p\ne-1)$\\[2pt]
+$(\ln\abs{x})'=1/x$ &
+$\displaystyle \int\frac{1}{x}\dint x=\ln\abs{x}$\\[2pt]
+$(e^{ax})'=a e^{ax}$ &
+$\displaystyle \int e^{ax}\dint x=e^{ax}/a\quad(a\ne0)$\\[2pt]
+$(\sin x)'=\cos x,\quad(\cos x)'=-\sin x$ &
+$\displaystyle \int\ln x\dint x=x\ln x-x$\\[2pt]
+$(\tan x)'=\sec^2 x$ &
+$\displaystyle \int x e^{ax}\dint x=e^{ax}(x/a-1/a^2)\quad(a\ne0)$\\[2pt]
+$(\arctan x)'=1/(1+x^2)$ &
+$\displaystyle \int\frac{1}{x^2+a^2}\dint x=\frac{1}{a}\arctan(x/a)\quad(a>0)$\\[2pt]
+$(\arcsin x)'=1/\sqrt{1-x^2}$ &
+$\displaystyle \int\frac{1}{\sqrt{1-x^2}}\dint x=\arcsin x$\\
+\bottomrule
+\end{tabularx}
+
+计算高阶导数时可用乘积法则的一般形式
+$(uv)^{(n)}=\sum_{j=0}^n\binom nj u^{(j)}v^{(n-j)}$。
+链式法则 $(g\circ v)'=g'(v)v'$，商法则 $(u/v)'=(u'v-uv')/v^2$。
+对整数 $m\ge k$，$(x^m)^{(k)}=m!x^{m-k}/(m-k)!$。
+
+\subsection*{三角、指数与根式积分}
+
+若 $b\ne0$，$\int\sin(bx)\dint x=-\cos(bx)/b$，
+$\int\cos(bx)\dint x=\sin(bx)/b$。
+计算平方三角函数可先用
+$\sin^2 x=(1-\cos2x)/2$、$\cos^2 x=(1+\cos2x)/2$。
+若 $a^2+b^2>0$，两次分部积分或直接求导核对可得
+\begin{align*}
+ \int e^{ax}\sin(bx)\dint x
+   &=\frac{e^{ax}}{a^2+b^2}\bigl[a\sin(bx)-b\cos(bx)\bigr]+C,\\
+ \int e^{ax}\cos(bx)\dint x
+   &=\frac{e^{ax}}{a^2+b^2}\bigl[a\cos(bx)+b\sin(bx)\bigr]+C.
+\end{align*}
+若 $a>0$，
+\begin{align*}
+ \int\frac{1}{\sqrt{x^2+a^2}}\dint x&=\ln(x+\sqrt{x^2+a^2})+C,\\
+ \int\sqrt{x^2+a^2}\dint x
+   &=\frac{x\sqrt{x^2+a^2}+a^2\ln(x+\sqrt{x^2+a^2})}{2}+C .
+\end{align*}
+第二式可用于计算平方逼近中的积分矩。另一常用项是
+$\int x\sqrt{1+x^2}\dint x=(1+x^2)^{3/2}/3+C$。
+
+\section{变上限积分、换元、分部积分和积分中值定理}
+
+\textbf{微积分基本定理。} 连续的 $f$ 满足
+$\frac{\mathrm d}{\mathrm dx}\int_{x_0}^{x} f(t)\dint t=f(x)$。
+若上、下限都是 $x$ 的可导函数，链式法则给出
+\[
+ \frac{\mathrm d}{\mathrm dx}\int_{u(x)}^{v(x)} f(t)\dint t
+       =f(v(x))v'(x)-f(u(x))u'(x).
+\]
+若被积函数还显含 $x$，且 $f(x,t),\partial f(x,t)/\partial x$ 连续，
+则右侧另加 $\int_{u(x)}^{v(x)}\partial f(x,t)/\partial x\dint t$，
+端点项改用 $f(x,v(x))$ 和 $f(x,u(x))$。
+
+\textbf{定积分换元与分部积分。}
+若 $x=\phi(t)$，沿对应端点 $\phi(\alpha)=a,\ \phi(\beta)=b$，
+$\int_a^b f(x)\dint x=\int_\alpha^\beta f(\phi(t))\phi'(t)\dint t$。
+把 $[a,b]$ 映到 $[-1,1]$ 时，
+$x=(a+b)/2+(b-a)t/2$，带上雅可比因子 $(b-a)/2$。
+分部积分为 $\int_a^b u v'\dint x=[uv]_a^b-\int_a^b u'v\dint x$。
+交换三角域积分的一个常用特例为
+$\int_a^b\int_a^x g(t)\dint t\dint x=\int_a^b(b-t)g(t)\dint t$。
+
+\begin{tip}{带权积分中值定理怎么用}
+若 $f$ 连续、$w$ 可积且不变号，有某个 $\xi\in[a,b]$ 使
+$\int_a^b f(x)w(x)\dint x=f(\xi)\int_a^b w(x)\dint x$。
+当 $w\ge0$ 且积分为正，证明是先用 $\min f,\max f$ 夹住加权平均，
+再用介值定理。$w=1$ 即普通积分中值定理。
+求积余项中的中间点往往还依赖 $x$，
+可以逐点用导数的最大、最小值夹住余项，再积分和使用连续性。
+\end{tip}
+
+\section{多项式矩、对称性与线性初值问题}
+
+在 $[-l,l]$ 上，奇函数积分为零，偶函数的积分是 $[0,l]$ 上的两倍。
+经常需要的积分为
+\begin{align*}
+ \int_a^b x^k\dint x&=\frac{b^{k+1}-a^{k+1}}{k+1}
+                       \qquad(k=0,1,2,\ldots),\\
+ \int_{-l}^l t^{2j}\dint t&=\frac{2l^{2j+1}}{2j+1},\qquad
+       \int_{-l}^l t^{2j+1}\dint t=0,\\
+ \int_a^b (x-a)(b-x)\dint x&=\frac{(b-a)^3}{6},\\
+ \int_a^b (x-a)(x-m)^2(x-b)\dint x&=-\frac{(b-a)^5}{120},
+       \qquad m=\frac{a+b}{2}.
+\end{align*}
+最后一式换成 $t=x-m$ 后，只含 $t^4-(b-a)^2t^2/4$。
+这解释了 Simpson 余项中的 $120\cdot4!$。
+离散拟合常用
+$\sum_{i=1}^n i=n(n+1)/2$、
+$\sum_{i=1}^n i^2=n(n+1)(2n+1)/6$，
+对称等距点的所有奇次幂和为零。
+
+计算 Chebyshev 内积时取 $x=\cos\theta$，
+权函数和微分合在一起为 $\dint x/\sqrt{1-x^2}=-\mathrm d\theta$。
+积化和差给出 $\int_0^\pi\cos(j\theta)\cos(k\theta)\dint\theta=0$（$j\ne k$）。
+若 $j=k>0$ 则为 $\pi/2$，若 $j=k=0$ 则为 $\pi$。
+
+一阶线性方程 $y'+p(x)y=q(x)$、$y(x_0)=y_0$，
+可令 $P(x)=\int_{x_0}^x p(t)\dint t$，乘积分因子 $e^{P(x)}$ 后有
+\[
+ y(x)=e^{-P(x)}\left[y_0+\int_{x_0}^x e^{P(t)}q(t)\dint t\right].
+\]
+这可用于反查 \exref{31}。
+一般初值问题若右端在初值附近连续且对 $y$ 局部 Lipschitz，有局部唯一解。
+在邻域内对 $y$ 的导数有界，是得到 Lipschitz 条件的一种常用方式。
+
+\chapter{线性代数公式与推导工具}\label{app:linalg}
+\begingroup
+\small
+
+\section{矩阵运算、三角求解与行列式}
+
+\begin{itemize}
+ \item $(AB)_{ij}=\sum_k a_{ik}b_{kj}$。
+ 交换两个矩阵的乘法次序前，先检查是否有交换条件。
+ $(AB)\trans=B\trans A\trans$，可逆时 $(AB)^{-1}=B^{-1}A^{-1}$。
+ \item 对上三角 $Ux=b$，从底向上算
+ $x_i=(b_i-\sum_{j>i}u_{ij}x_j)/u_{ii}$。
+ 下三角 $Lx=b$ 从顶向下算
+ $x_i=(b_i-\sum_{j<i}\ell_{ij}x_j)/\ell_{ii}$。
+ 逐列以单位向量 $e_j$ 为右端，求出的正是逆矩阵第 $j$ 列。
+ \item 三角矩阵的行列式是对角元之积。
+ 交换两行使行列式变号，一行加另一行的倍数保持行列式。
+ $\det(AB)=\det A\det B$，方阵可逆等价于行列式非零。
+ 矩阵可逆、方程的齐次解只有零、以及每个右端都有唯一解，三者等价。
+ \item 对三阶矩阵，优先沿零元素多的行或列展开。
+ 在三对角矩阵中，前 $k$ 阶顺序主子式 $\Delta_k$
+ 满足 $\Delta_k=b_k\Delta_{k-1}-a_k c_{k-1}\Delta_{k-2}$，
+ 其中 $b_k$ 为主对角，$a_k,c_{k-1}$ 为相邻副对角，
+ $\Delta_0=1,\ \Delta_1=b_1$。这也可用来检查追赶法的主元。
+\end{itemize}
+
+\section{特征值、相似、正定性与奇异值}
+
+特征对满足 $Av=\lambda v$ 且 $v\ne0$。
+先解 $\det(\lambda I-A)=0$，再从 $(A-\lambda I)v=0$ 中取非零向量。
+若 $B=S^{-1}AS$，两矩阵有同一特征多项式。
+三角阵的特征值为对角元，特征值之和等于迹、积等于行列式，均按代数重数计。
+移位使特征值变为 $\lambda-\sigma$，取逆使其变为 $1/\lambda$。
+复特征值 $\lambda=u+iv$ 的模为 $\sqrt{u^2+v^2}$，谱半径取模的最大值。
+
+实对称阵可正交对角化，$A=Q\Lambda Q\trans$、$Q\trans Q=I$。
+实对称 $A$ 的正定性 $x\trans A x>0$（对一切 $x\ne0$）
+等价于其特征值全正，也等价于所有顺序主子式为正（Sylvester 判据）。
+正定阵诱导内积 $u\trans A v$ 和能量范数 $\norm u_A=(u\trans A u)^{1/2}$，
+满足
+\[
+ \lambda_{\min}(A)\norm{u}_2^2
+ \le u\trans Au \le\lambda_{\max}(A)\norm{u}_2^2.
+\]
+奇异值为 $A\trans A$ 的特征值的非负平方根。
+一般实矩阵可通过 $\norm A_2=\sigma_{\max}(A)$ 计算二范数，
+可逆方阵的 $\kappa_2(A)=\sigma_{\max}/\sigma_{\min}$。
+例如 $B=\begin{pmatrix}0&2\\0&0\end{pmatrix}$ 的特征值全为零，
+而 $B\trans B=\diag(0,4)$，所以 $\rho(B)=0$、$\norm B_2=2$。
+
+\section{正交投影、Gram 矩阵与 QR}
+
+实向量内积为 $\langle u,v\rangle=u\trans v$。
+把 $v$ 投影到非零向量 $u$ 的方向，投影为
+$\frac{\langle u,v\rangle}{\langle u,u\rangle}u$。
+对一组正交基，分别投影再相加就得到该子空间上的投影。
+残差和子空间正交，因此由勾股关系可知投影距离最短。
+
+向量 $v_j$ 的 Gram 矩阵 $G$ 满足 $G_{ij}=\langle v_i,v_j\rangle$，
+且 $a\trans G a=\norm{\sum_j a_jv_j}_2^2$。
+基向量线性无关时，$G$ 正定。
+把内积改为离散加权和或连续加权积分，仍可用同样的思路推导正规方程。
+
+对列满秩的 $V=[v_1,\dots,v_m]$，按列作 Gram--Schmidt 正交化。
+计算第 $j$ 列时，从 $v_j$ 减去在前面各单位列 $q_i$ 上的投影，
+得到 $w_j=v_j-\sum_{i<j}q_i(q_i\trans v_j)$，再令 $q_j=w_j/\norm{w_j}_2$。
+所得 $V=QR$，$Q$ 列正交，$R$ 上三角。
+最小二乘可直接回代解 $Ra=Q\trans y$。
+正规矩阵 $V\trans V$ 的特征值是 $V$ 的奇异值平方，
+所以原问题已经接近病态时，可用 QR 避免形成条件数已平方的正规矩阵。
+\par
+\endgroup
+
+\chapter{课程资料索引与公式勘误}\label{app:source}
+
+本讲义使用《2026数值分析要点》（简称《要点》）和《2026数值分析总结》
+（简称《总结》）。以下按 PDF 中的实际页序定位。
+《要点》最后一页在 PDF 中是第 20 页。《总结》的常微分方程部分沿用旧章号，
+本讲义依《要点》列为第八章。
+
+\section{例题与课程内容所在页}
+
+\begin{tabularx}{\textwidth}{@{}p{31mm}Y p{37mm}@{}}
+\toprule
+本讲义 & 《要点》原题编号 & 《总结》知识点页序\\
+\midrule
+第一章\quad 误差 & 思考题第 13 页 & 2--9\\
+第二章\quad 非线性方程 & \exref{1}、\exref{2}、\exref{3}、\exref{4} & 10--31，62--65\\
+第三章\quad 直接法 & \exref{5}、\exref{6}、\exref{7}、\exref{8}，\exref{10}、\exref{11} & 32--45\\
+第四章\quad 迭代法 & \exref{9} & 46--61\\
+第五章\quad 特征值 & \exref{12}、\exref{13} & 66--74\\
+第六章\quad 插值与拟合 & \exref{14}、\exref{15}、\exref{16}、\exref{17}，\exref{19}、\exref{20}、\exref{21}、\exref{22}、\exref{23}、\exref{24}、\exref{25} & 75--113\\
+第七章\quad 数值积分 & \exref{18}，\exref{26}、\exref{27}、\exref{28}、\exref{29} & 114--128\\
+第八章\quad 微分与方程 & \exref{30}、\exref{31}、\exref{32}、\exref{33} & 129--141\\
+\bottomrule
+\end{tabularx}
+
+\section{《要点》思考题逐页速查}
+
+\begin{itemize}
+ \item \textbf{第 13 页，第一章 1--4。} 误差来源、有效数字、准确性见
+ 第~\ref{sec:error-types}~节，算法稳定性及反例见第~\ref{sec:stability}~节。
+ \item \textbf{第 13 页，第二章 1--3。} 误差估计见第~\ref{sec:bisection}~节，
+ 其余见第~\ref{sec:newton}~节与 \exref{2}、\exref{3}。
+ \item \textbf{第 14 页，第三章 1--3。} 消元目标和保解依据见第~\ref{sec:lu}~节，
+ 三对角消元见第~\ref{sec:thomas}~节，范数和条件数见第~\ref{sec:norms}、
+ \ref{sec:cond}~节。
+ \item \textbf{第 15 页，第四章 1--5。} 直接法与迭代法、误差界、不动点本质和充要条件
+ 见第~\ref{sec:iteration-conv}~节，最速下降见第~\ref{sec:steepest}~节。
+ \item \textbf{第 16 页，第五章 1--5。} 幂法、反幂法及移位反幂见第~\ref{sec:power}~节，
+ 加速见第~\ref{sec:eigen-accelerate}~节，QR 见第~\ref{sec:qr-eigen}~节。
+ \item \textbf{第 17 页，第六章插值 1--5。} 存在唯一性及两种多项式形式见
+ 第~\ref{sec:polynomial}~节，Runge 现象和两类改法见第~\ref{sec:runge}、
+ \ref{sec:spline}~节，样条计算见 \exref{19}。
+ \item \textbf{第 18 页，第六章拟合 1--5。} 拟合与插值、选择依据、离散最小二乘公式和例题
+ 见第~\ref{sec:fit}~节，正交函数见第~\ref{sec:approximation}~节及附录~\ref{app:linalg}。
+ \item \textbf{第 19 页，第七章 1--6。} 插值型求积和误差分析见第~\ref{sec:quad-precision}、
+ \ref{sec:polynomial}~节，复合积分与大区间处理见第~\ref{sec:composite}~节，
+ Gauss 与外推见第~\ref{sec:gaussquad}、\ref{sec:romberg}~节。
+ \item \textbf{第 20 页，第八章 1--7。} 初值法和误差定义见第~\ref{sec:ivp}、
+ \ref{sec:ode-stability}~节。数值积分和常微分方程的稳定性分别见
+ 第~\ref{sec:composite}、\ref{sec:ode-stability}~节。数值微分的阶与精度见
+ 第~\ref{sec:differentiation}~节，二阶边值及高阶方程组差分与 RK
+ 见第~\ref{sec:bvp}、\ref{sec:odesystem}~节。
+\end{itemize}
+
+\section{容易带入答卷的公式差异}
+
+\begin{itemize}
+ \item 《总结》第 29 页，牛顿迭代函数在单根的二阶导数是 $f''(r)/f'(r)$。
+ 展开时再乘 $1/2$，误差主项系数才是 $f''(r)/(2f'(r))$。
+ \item 《总结》第 65 页，圆与指数曲线例题在 $(1,-1.7)$ 处的 Jacobian 右上项是 $3.4$，
+ 线性系统右端第二项为 $e-2.7$。代入推导见 \exref{2}。
+ \item 《总结》第 66--68 页，幂法的主特征值按\textbf{模}比较。
+ 若主模并列，单向量迭代可能出现摆动，需另判。
+ \item 《总结》第 108 页，Chebyshev 零点最小化首一结点多项式的最大模，
+ 从而优化相应误差上界。一般函数的实际最佳一致逼近需另求，
+ 反例见第~\ref{sec:runge}~节。
+ \item 《总结》第 121 页，单段 Simpson 余项在半长 $l=(b-a)/2$ 的记号下为
+ $-(b-a)l^4 f^{(4)}(\xi)/180$，完整推导见第~\ref{sec:singlequad}~节。
+ \item 《总结》第 127 页，\textbf{$n$ 个} Gauss 节点的代数精度为 $2n-1$。
+ 若用 $x_0,\ldots,x_n$ 标记节点，则共有 $n+1$ 个，精度为 $2n+1$。
+\end{itemize}
+
+\section{插图索引与课件参考页}\label{sec:fig-index}
+
+图号可直接跳到对应图示。下表的课件页码按《总结》的 PDF 页序计。
+
+\begin{tabularx}{\textwidth}{@{}l Y p{59mm}@{}}
+\toprule
+图号 & 内容 & 参考与绘制依据\\
+\midrule
+图~\ref{fig:roundoff} & 递推的初值误差传播 & 第 6、8 页，按讲义算例绘制\\
+图~\ref{fig:bisection} & 二分后的保留区间 & 第 12--13 页，代入 Ex 1\\
+图~\ref{fig:newton} & Newton 切线更新 & 第 25--26 页，重绘\\
+图~\ref{fig:lu} & 消元乘子与主元的存放 & 第 32、34--35 页，重绘\\
+图~\ref{fig:steepest} & 最速下降与等值线 & 第 59--60 页，按讲义算例重绘\\
+图~\ref{fig:inverse} & 反幂法的残差变化 & 第 72--74 页，代入 Ex 13\\
+图~\ref{fig:spline} & 分段线性与自然三次样条 & 第 91--95 页，按课件算例绘制\\
+图~\ref{fig:runge} & Runge 现象与结点分布 & 第 106--108 页，按讲义算例绘制\\
+图~\ref{fig:fit} & 拟合曲线与残差 & 第 98--103 页，代入 Ex 23\\
+图~\ref{fig:quadrature} & 矩形、梯形和 Simpson 的几何图 & 第 115、119--124 页，按公式绘制\\
+图~\ref{fig:gauss} & 两点 Gauss 结点的区间映射 & 第 127 页，按移区间公式绘制\\
+图~\ref{fig:euler} & 显式与改进 Euler 的一步比较 & 第 129、132--136 页，按公式绘制\\
+图~\ref{fig:stability} & Euler 与隐式梯形的绝对稳定域 & 第 141 页，补入隐式梯形\\
+\bottomrule
+\end{tabularx}
+
+\end{document}
